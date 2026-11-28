@@ -11,6 +11,7 @@ on:
       - 'research/candidates/G2LocalTetPotentialCandidate.lean'
       - 'research/candidates/G2FaceCycleRestrictionCandidate.lean'
       - 'research/candidates/G2EdgeStarGluingCandidate.lean'
+      - 'research/candidates/G2GlobalParityCandidate.lean'
       - 'lean/Poincare/TriangulationTopologicalManifoldVertexLinkStarConnectedness.lean'
       - 'lean/Poincare/VertexLink.lean'
       - 'lean/Poincare/Validity.lean'
@@ -345,4 +346,58 @@ jobs:
               assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
               print(name, 'AXIOMS_PASS')
           print('G2_EDGE_STAR_GLUING := LEAN_VERIFIED')
+          PY
+      - name: Compile global face-cycle filling and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2FaceCycleRestrictionCandidate.lean
+            printf '\n'
+            cat research/candidates/G2EdgeStarGluingCandidate.lean
+            printf '\n'
+            cat research/candidates/G2GlobalParityCandidate.lean
+          } > "$TMP/G2GlobalParity.lean"
+          lake env lean "$TMP/G2GlobalParity.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_ambient_cocycle_exact_candidate',
+              'Poincare.g2_global_face_potential_candidate',
+              'Poincare.g2_actual_face_cycle_is_boundary_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_GLOBAL_PARITY := LEAN_VERIFIED')
           PY
