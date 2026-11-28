@@ -8,6 +8,9 @@ on:
       - 'research/candidates/G2VertexLinkWalkCandidate.lean'
       - 'research/candidates/G2CocyclePotentialCandidate.lean'
       - 'research/candidates/G2VertexLinkH1Candidate.lean'
+      - 'research/candidates/G2LocalTetPotentialCandidate.lean'
+      - 'lean/Poincare/VertexLink.lean'
+      - 'lean/Poincare/Validity.lean'
       - 'lean/Poincare/VertexLinkMod2Chain.lean'
       - 'lean/Poincare/TriangulationTopologicalManifoldVertexLinkSimplyConnectedness.lean'
       - 'lean/Poincare/G2*.lean'
@@ -190,4 +193,50 @@ jobs:
           axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
           assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
           print('G2_VERTEX_LINK_H1 := LEAN_VERIFIED')
+          PY
+      - name: Compile actual local tetrahedron potentials and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+          } > "$TMP/G2LocalTetPotential.lean"
+          lake env lean "$TMP/G2LocalTetPotential.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_link_extraction_injective_candidate',
+              'Poincare.g2_local_tet_potential_of_link_cycle_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_LOCAL_TET_POTENTIAL := LEAN_VERIFIED')
           PY
