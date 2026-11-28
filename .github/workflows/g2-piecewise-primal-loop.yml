@@ -13,6 +13,7 @@ on:
       - 'research/candidates/G2EdgeStarGluingCandidate.lean'
       - 'research/candidates/G2GlobalParityCandidate.lean'
       - 'research/candidates/G2ReentryIntegrationCandidate.lean'
+      - 'research/candidates/G2SourceFaceIntegrationCandidate.lean'
       - 'lean/Poincare/GlobalMove32WitnessedSourceFaceReentry.lean'
       - 'lean/Poincare/TriangulationTopologicalManifoldVertexLinkStarConnectedness.lean'
       - 'lean/Poincare/VertexLink.lean'
@@ -407,7 +408,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          lake build Poincare.GlobalMove32WitnessedSourceFaceReentry
+          lake build Poincare.GlobalMove32WitnessedSourceFaceReentry Poincare.GlobalMove32SourceFaceNonselfClassification Poincare.GlobalMove32IncidenceThreeComposition Poincare.TriangulationTopologicalHonestConnectedness
           TMP="$(mktemp -d)"
           {
             printf '%s\n' 'import Poincare.CarrierPolygonalPath'
@@ -417,6 +418,9 @@ jobs:
             printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness'
             printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
             printf '%s\n' 'import Poincare.GlobalMove32WitnessedSourceFaceReentry'
+            printf '%s\n' 'import Poincare.GlobalMove32SourceFaceNonselfClassification'
+            printf '%s\n' 'import Poincare.GlobalMove32IncidenceThreeComposition'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalHonestConnectedness'
             cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
             printf '\n'
             cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
@@ -436,6 +440,8 @@ jobs:
             cat research/candidates/G2GlobalParityCandidate.lean
             printf '\n'
             cat research/candidates/G2ReentryIntegrationCandidate.lean
+            printf '\n'
+            cat research/candidates/G2SourceFaceIntegrationCandidate.lean
           } > "$TMP/G2ReentryIntegration.lean"
           lake env lean "$TMP/G2ReentryIntegration.lean" > "$TMP/LEAN.log" 2>&1 || {
             cat "$TMP/LEAN.log"
@@ -452,6 +458,8 @@ jobs:
               'Poincare.g2_reentry_potential_constant_star_candidate',
               'Poincare.g2_no_nonself_complement_edge_candidate',
               'Poincare.g2_no_witnessed_reentry_candidate',
+              'Poincare.g2_sourceFace_forces_legal_move23',
+              'Poincare.g2_incidence_three_descent_or_legal_move23',
           ):
               pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
               matches = list(re.finditer(pattern, log))
@@ -461,4 +469,6 @@ jobs:
               assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
               print(name, 'AXIOMS_PASS')
           print('G2_REENTRY_INTEGRATION := LEAN_VERIFIED')
+          print('SOURCE_FACE_CLASSIFICATION := LEAN_VERIFIED')
+          print('INCIDENCE_THREE_CLASSIFICATION := LEAN_VERIFIED')
           PY
