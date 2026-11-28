@@ -120,7 +120,10 @@ theorem g2_local_tet_potential_of_link_cycle_candidate
   simp_rw [ite_mul, one_mul, zero_mul] at hval
   rw [← Finset.sum_filter, hfilter] at hval
   have hsum : b se + b re = s e := by
-    simpa only [Finset.sum_insert (by simpa using hsr), Finset.sum_singleton] using hval
+    have hnot : se ∉ ({re} : Finset T) := by
+      simpa only [Finset.mem_singleton] using hsr
+    rw [Finset.sum_insert hnot, Finset.sum_singleton] at hval
+    exact hval
   have hBτ : B τ = b se := by simp only [B, hτσ, dif_pos hσ, se]
   have hBρ : B ρ = b re := by simp only [B, hρη, dif_pos hη, re]
   rw [hBτ, hBρ, hsum]
