@@ -1,0 +1,481 @@
+name: G2 piecewise primal loop cancellation Lean audit
+on:
+  pull_request:
+    paths:
+      - 'research/candidates/G2PiecewisePrimalLoopCancellation.lean'
+      - 'docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean'
+      - 'lean/Poincare/CarrierPolygonalPath.lean'
+      - 'research/candidates/G2VertexLinkWalkCandidate.lean'
+      - 'research/candidates/G2CocyclePotentialCandidate.lean'
+      - 'research/candidates/G2VertexLinkH1Candidate.lean'
+      - 'research/candidates/G2LocalTetPotentialCandidate.lean'
+      - 'research/candidates/G2FaceCycleRestrictionCandidate.lean'
+      - 'research/candidates/G2EdgeStarGluingCandidate.lean'
+      - 'research/candidates/G2GlobalParityCandidate.lean'
+      - 'research/candidates/G2ReentryIntegrationCandidate.lean'
+      - 'research/candidates/G2SourceFaceIntegrationCandidate.lean'
+      - 'research/candidates/G2HighFanReductionCandidate.lean'
+      - 'lean/Poincare/GlobalFanChordRecurrentCycleFailClosed.lean'
+      - 'lean/Poincare/GlobalMove32WitnessedSourceFaceReentry.lean'
+      - 'lean/Poincare/TriangulationTopologicalManifoldVertexLinkStarConnectedness.lean'
+      - 'lean/Poincare/VertexLink.lean'
+      - 'lean/Poincare/Validity.lean'
+      - 'lean/Poincare/VertexLinkMod2Chain.lean'
+      - 'lean/Poincare/TriangulationTopologicalManifoldVertexLinkSimplyConnectedness.lean'
+      - 'lean/Poincare/G2*.lean'
+      - '.github/workflows/g2-piecewise-primal-loop.yml'
+  workflow_dispatch:
+jobs:
+  piecewise-loop:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: leanprover/lean-action@v1
+        with:
+          build: false
+          test: false
+      - name: Build prerequisites and audit integrated loop theorem
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.G2OrderedBoundaryWordParity Poincare.G2OrderedBreakpointAnchors Poincare.G2IntermediateBoundaryLabels Poincare.G2ActualActiveBoundaryZero
+          lake env lean research/candidates/G2PiecewisePrimalLoopCancellation.lean > /tmp/g2-piecewise.log 2>&1 || {
+            cat /tmp/g2-piecewise.log
+            exit 1
+          }
+          cat /tmp/g2-piecewise.log
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          log=Path('/tmp/g2-piecewise.log').read_text()
+          name='Poincare.g2_piecewise_primal_loop_pairing_zero'
+          pattern=re.escape(f"'{name}'")+r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          m=list(re.finditer(pattern,log))
+          assert len(m)==1,(name,len(m))
+          raw=m[0].group(1)
+          axioms=set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+          assert axioms <= {'propext','Classical.choice','Quot.sound'},(name,axioms)
+          print('G2_PIECEWISE_PRIMAL_LOOP := LEAN_VERIFIED')
+          PY
+      - name: Compile archived closed primal walk and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.CarrierPolygonalPath
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+          } > "$TMP/G2ClosedPrimalWalk.lean"
+          lake env lean "$TMP/G2ClosedPrimalWalk.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          name = 'Poincare.g2_closed_primal_walk_pairing_zero_candidate'
+          pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          matches = list(re.finditer(pattern, log))
+          assert len(matches) == 1, (name, len(matches))
+          raw = matches[0].group(1)
+          axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+          assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+          print('G2_CLOSED_PRIMAL_WALK := LEAN_VERIFIED')
+          PY
+      - name: Compile actual vertex-link walk transport and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+          } > "$TMP/G2VertexLinkWalk.lean"
+          lake env lean "$TMP/G2VertexLinkWalk.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          name = 'Poincare.g2_vertex_link_closed_walk_pairing_zero_candidate'
+          pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          matches = list(re.finditer(pattern, log))
+          assert len(matches) == 1, (name, len(matches))
+          raw = matches[0].group(1)
+          axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+          assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+          print('G2_VERTEX_LINK_WALK := LEAN_VERIFIED')
+          PY
+      - name: Compile cocycle potential reconstruction and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+          } > "$TMP/G2CocyclePotential.lean"
+          lake env lean "$TMP/G2CocyclePotential.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_graph_potential_of_closed_walks_candidate',
+              'Poincare.g2_vertex_link_cocycle_exact_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_COCYCLE_POTENTIAL := LEAN_VERIFIED')
+          PY
+      - name: Compile actual vertex-link homology closure and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.VertexLinkMod2Chain
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+          } > "$TMP/G2VertexLinkH1.lean"
+          lake env lean "$TMP/G2VertexLinkH1.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          name = 'Poincare.g2_vertex_link_mod2_h1_zero_candidate'
+          pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          matches = list(re.finditer(pattern, log))
+          assert len(matches) == 1, (name, len(matches))
+          raw = matches[0].group(1)
+          axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+          assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+          print('G2_VERTEX_LINK_H1 := LEAN_VERIFIED')
+          PY
+      - name: Compile actual local tetrahedron potentials and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+          } > "$TMP/G2LocalTetPotential.lean"
+          lake env lean "$TMP/G2LocalTetPotential.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_link_extraction_injective_candidate',
+              'Poincare.g2_local_tet_potential_of_link_cycle_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_LOCAL_TET_POTENTIAL := LEAN_VERIFIED')
+          PY
+      - name: Compile actual face-cycle restriction and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2FaceCycleRestrictionCandidate.lean
+          } > "$TMP/G2FaceCycleRestriction.lean"
+          lake env lean "$TMP/G2FaceCycleRestriction.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_mem_actualFaces_iff',
+              'Poincare.g2_face_cycle_restriction_boundary_candidate',
+              'Poincare.g2_face_cycle_restricts_to_link_cycle_candidate',
+              'Poincare.g2_local_tet_potential_of_face_cycle_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_FACE_CYCLE_RESTRICTION := LEAN_VERIFIED')
+          PY
+      - name: Compile actual edge-star gluing and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2FaceCycleRestrictionCandidate.lean
+            printf '\n'
+            cat research/candidates/G2EdgeStarGluingCandidate.lean
+          } > "$TMP/G2EdgeStarGluing.lean"
+          lake env lean "$TMP/G2EdgeStarGluing.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_local_face_potentials_candidate',
+              'Poincare.g2_edge_star_transition_invariant_candidate',
+              'Poincare.g2_face_cycle_transition_cocycle_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_EDGE_STAR_GLUING := LEAN_VERIFIED')
+          PY
+      - name: Compile global face-cycle filling and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2FaceCycleRestrictionCandidate.lean
+            printf '\n'
+            cat research/candidates/G2EdgeStarGluingCandidate.lean
+            printf '\n'
+            cat research/candidates/G2GlobalParityCandidate.lean
+          } > "$TMP/G2GlobalParity.lean"
+          lake env lean "$TMP/G2GlobalParity.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_ambient_cocycle_exact_candidate',
+              'Poincare.g2_global_face_potential_candidate',
+              'Poincare.g2_actual_face_cycle_is_boundary_candidate',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_GLOBAL_PARITY := LEAN_VERIFIED')
+          PY
+      - name: Compile actual reentry exclusion and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.GlobalMove32WitnessedSourceFaceReentry Poincare.GlobalMove32SourceFaceNonselfClassification Poincare.GlobalMove32IncidenceThreeComposition Poincare.TriangulationTopologicalHonestConnectedness Poincare.GlobalFanChordRecurrentCycleFailClosed
+          TMP="$(mktemp -d)"
+          {
+            printf '%s\n' 'import Poincare.CarrierPolygonalPath'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness'
+            printf '%s\n' 'import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected'
+            printf '%s\n' 'import Poincare.VertexLinkMod2Chain'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness'
+            printf '%s\n' 'import Mathlib.LinearAlgebra.Dual.Lemmas'
+            printf '%s\n' 'import Poincare.GlobalMove32WitnessedSourceFaceReentry'
+            printf '%s\n' 'import Poincare.GlobalMove32SourceFaceNonselfClassification'
+            printf '%s\n' 'import Poincare.GlobalMove32IncidenceThreeComposition'
+            printf '%s\n' 'import Poincare.TriangulationTopologicalHonestConnectedness'
+            printf '%s\n' 'import Poincare.GlobalFanChordRecurrentCycleFailClosed'
+            cat research/candidates/G2PiecewisePrimalLoopCancellation.lean
+            printf '\n'
+            cat docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkWalkCandidate.lean
+            printf '\n'
+            cat research/candidates/G2CocyclePotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2VertexLinkH1Candidate.lean
+            printf '\n'
+            cat research/candidates/G2LocalTetPotentialCandidate.lean
+            printf '\n'
+            cat research/candidates/G2FaceCycleRestrictionCandidate.lean
+            printf '\n'
+            cat research/candidates/G2EdgeStarGluingCandidate.lean
+            printf '\n'
+            cat research/candidates/G2GlobalParityCandidate.lean
+            printf '\n'
+            cat research/candidates/G2ReentryIntegrationCandidate.lean
+            printf '\n'
+            cat research/candidates/G2SourceFaceIntegrationCandidate.lean
+            printf '\n'
+            cat research/candidates/G2HighFanReductionCandidate.lean
+          } > "$TMP/G2ReentryIntegration.lean"
+          lake env lean "$TMP/G2ReentryIntegration.lean" > "$TMP/LEAN.log" 2>&1 || {
+            cat "$TMP/LEAN.log"
+            exit 1
+          }
+          cat "$TMP/LEAN.log"
+          python3 - "$TMP/LEAN.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          log = Path(sys.argv[1]).read_text()
+          for name in (
+              'Poincare.g2_reentry_sphere_cycle_candidate',
+              'Poincare.g2_reentry_potential_constant_star_candidate',
+              'Poincare.g2_no_nonself_complement_edge_candidate',
+              'Poincare.g2_no_witnessed_reentry_candidate',
+              'Poincare.g2_sourceFace_forces_legal_move23',
+              'Poincare.g2_incidence_three_descent_or_legal_move23',
+              'Poincare.g2_exists_recurrent_highFanEdgeCycle',
+          ):
+              pattern = re.escape(f"'{name}'") + r" (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              matches = list(re.finditer(pattern, log))
+              assert len(matches) == 1, (name, len(matches))
+              raw = matches[0].group(1)
+              axioms = set() if raw is None else {x.strip() for x in raw.split(',') if x.strip()}
+              assert axioms <= {'propext', 'Classical.choice', 'Quot.sound'}, (name, axioms)
+              print(name, 'AXIOMS_PASS')
+          print('G2_REENTRY_INTEGRATION := LEAN_VERIFIED')
+          print('SOURCE_FACE_CLASSIFICATION := LEAN_VERIFIED')
+          print('INCIDENCE_THREE_CLASSIFICATION := LEAN_VERIFIED')
+          print('G2_HIGH_FAN_REDUCTION := LEAN_VERIFIED')
+          PY
