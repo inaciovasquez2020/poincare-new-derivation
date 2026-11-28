@@ -76,7 +76,7 @@ private theorem g2_reentry_shared_link_edge
       | nil => simp [hlst, hlst2] at hl
       | cons b t => exact ⟨a, b, t, rfl⟩
   have hab : a ≠ b := by
-    have hn : l.Nodup := (nodup_eraseDups_nat σ.verts).filter _
+    have hn : l.Nodup := (eraseDups_nodup_nat σ.verts).filter _
     rw [heq] at hn
     simp_all
   let e := LinkEdge.ofDistinct a b hab
