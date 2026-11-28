@@ -9,8 +9,9 @@ namespace Poincare
 open scoped BigOperators
 
 /-- Exactly the represented three-vertex supports, each counted once. -/
-def g2ActualFaces (K : Triangulation) : Finset (Finset Nat) :=
-  K.tets.toFinset.biUnion (fun t => t.verts.toFinset.powersetCard 3)
+noncomputable def g2ActualFaces (K : Triangulation) : Finset (Finset Nat) := by
+  letI : DecidableEq Tet := Classical.decEq Tet
+  exact K.tets.toFinset.biUnion (fun t => t.verts.toFinset.powersetCard 3)
 
 theorem g2_mem_actualFaces_iff (K : Triangulation) (f : Finset Nat) :
     f ∈ g2ActualFaces K ↔ f.card = 3 ∧
