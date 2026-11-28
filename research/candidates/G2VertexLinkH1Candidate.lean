@@ -147,7 +147,7 @@ theorem g2_vertex_link_mod2_h1_zero_candidate
           · intro h
             change x.1 = hi.1
             exact congrArg (fun t : V => t.1) h
-        rw [hlo, hhi]
+        simp only [hlo, hhi]
         by_cases hl : x = lo
         · subst x; simp [hne, Ne.symm hne]
         · by_cases hh : x = hi
