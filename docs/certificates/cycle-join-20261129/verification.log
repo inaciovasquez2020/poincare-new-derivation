@@ -1,0 +1,56 @@
+'Poincare.CycleJoinEscapeCandidate.cycleJoin_seed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.CycleJoinEscapeCandidate.cycleJoin_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.CycleJoinEscapeCandidate.cycleJoin44_closedCore' depends on axioms: [propext, Quot.sound]
+'Poincare.CycleJoinEscapeCandidate.cycleJoin44_escape' depends on axioms: [propext, Classical.choice, Quot.sound]
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:371:67: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [hz, degree,̵ ̵L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:357:58: warning: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:374:19: warning: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:357:58: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:374:19: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:371:85: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:427:67: warning: This simp argument is unused:
+  List.filter_cons
+
+Hint: Omit it from the simp argument list.
+  simp [hz, degree,̵ ̵L̵i̵s̵t̵.̵f̵i̵l̵t̵e̵r̵_̵c̵o̵n̵s̵]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:430:43: warning: 'omega' tactic does nothing
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:430:43: warning: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:427:85: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:534:49: warning: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/tmp.w7wy3kalyj/CycleJoinClosedCoreCandidate.lean:624:31: warning: This simp argument is unused:
+  he
+
+Hint: Omit it from the simp argument list.
+  simp ̵[̵h̵e̵]̵
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+'Poincare.CycleJoinEscapeCandidate.cycleJoin_closedCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.CycleJoinEscapeCandidate.cycleJoin_escape_unconditional' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
