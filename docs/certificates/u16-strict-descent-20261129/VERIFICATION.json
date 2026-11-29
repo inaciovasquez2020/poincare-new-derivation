@@ -1,0 +1,37 @@
+{
+  "exact_move_checks": 5302,
+  "final_f_vector": [
+    17,
+    121,
+    208,
+    104
+  ],
+  "final_g2": 63,
+  "final_phi": 348,
+  "final_sha256": "889620f16a828c22c70c93fb416cab734172f72d01c6ed7bc7fed1ff0e688141",
+  "global_poincare_independent": "OPEN",
+  "initial_f_vector": [
+    16,
+    120,
+    208,
+    104
+  ],
+  "initial_g2": 66,
+  "initial_phi": 352,
+  "initial_sha256": "4e4e4e280195ff124ceb19c5ca0934a3f5829b94ed9a45ca25537d89bf907ccb",
+  "lean_verification": "NOT_RUN",
+  "max_intermediate_tetrahedra": 110,
+  "max_total_moves": 56,
+  "stabilization_sites_verified": 104,
+  "status": "COMPUTATION_PASS",
+  "transport_distances": {
+    "0": 1,
+    "1": 4,
+    "2": 9,
+    "3": 17,
+    "4": 31,
+    "5": 34,
+    "6": 8
+  },
+  "universal_stabilized_descent": "OPEN"
+}

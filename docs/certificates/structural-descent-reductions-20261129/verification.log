@@ -1,0 +1,21 @@
+U16_SOURCE_INTEGRITY := PASS
+{"counts": {"blocked_32": 10, "degree4_endpoint": 20, "degree_three_edges": 10}, "edges_in_missing_triangle": 0, "f_vector": [5, 10, 10, 5], "min_edge_incidence": 3, "minimal_obstruction_dimensions": {"2": 10}, "missing_tetrahedra": 0, "missing_triangles": 0, "name": "boundary4", "phi": 0}
+{"counts": {"blocked_32": 8, "degree4_endpoint": 8, "degree_three_edges": 8, "link_condition_contractions": 8, "missing_tet_endpoint": 8}, "edges_in_missing_triangle": 0, "f_vector": [6, 14, 16, 8], "min_edge_incidence": 3, "minimal_obstruction_dimensions": {"1": 6}, "missing_tetrahedra": 1, "missing_triangles": 0, "name": "stacked6", "phi": 8}
+{"counts": {"link_condition_contractions": 24}, "edges_in_missing_triangle": 0, "f_vector": [8, 24, 32, 16], "min_edge_incidence": 4, "minimal_obstruction_dimensions": {}, "missing_tetrahedra": 0, "missing_triangles": 0, "name": "cross_polytope", "phi": 32}
+{"counts": {"link_condition_contractions": 36}, "edges_in_missing_triangle": 0, "f_vector": [12, 42, 60, 30], "min_edge_incidence": 4, "minimal_obstruction_dimensions": {"1": 6}, "missing_tetrahedra": 1, "missing_triangles": 0, "name": "cross_polytope_sum", "phi": 72}
+{"counts": {"degree_three_edges": 4, "legal_32": 4, "link_condition_contractions": 16}, "edges_in_missing_triangle": 3, "f_vector": [7, 19, 24, 12], "min_edge_incidence": 3, "minimal_obstruction_dimensions": {"0": 3}, "missing_tetrahedra": 0, "missing_triangles": 1, "name": "C3_join_C4", "phi": 20}
+{"counts": {}, "edges_in_missing_triangle": 120, "f_vector": [16, 120, 208, 104], "min_edge_incidence": 4, "minimal_obstruction_dimensions": {"0": 1056}, "missing_tetrahedra": 0, "missing_triangles": 352, "name": "U16", "phi": 352}
+=== FINAL EXACT RECEIPT ===
+FIXTURES_VERIFIED := 6
+MISSING_TETRAHEDRON_CUTS := 2
+DEGREE_THREE_EDGES_CHECKED := 22
+LEGAL_32_POSITIVE_CONTROLS := 4
+LINK_CONDITION_CONTRACTIONS := 84
+U16_MISSING_TRIANGLES := 352
+U16_MISSING_TETRAHEDRA := 0
+U16_EDGES_WITH_MISSING_TRIANGLE := 120/120
+MISSING_TETRAHEDRON_FINITE_AUDIT := PASS
+DEGREE_THREE_FINITE_AUDIT := PASS
+LINK_OBSTRUCTION_FINITE_AUDIT := PASS
+CONTRACTION_COST_FINITE_AUDIT := PASS
+FINITE_REDUCTION_AUDIT := COMPUTATION_PASS

@@ -1,0 +1,93 @@
+Poincare.ClosedTriangulationCore.exists_five_tet_global_classification_of_overlapConnected {K : Triangulation}
+  (hcore : ClosedTriangulationCore K) (hPhi : PhiSupport K = 0) (hconn : TetrahedronVertexOverlapConnected K) {τ : Tet}
+  (hτK : τ ∈ K.tets) (hτ : τ.verts.Nodup) :
+  ∃ ρ012 ρ013 ρ023 ρ123 e,
+    ρ012 ∈ K.tets ∧
+      ρ013 ∈ K.tets ∧
+        ρ023 ∈ K.tets ∧
+          ρ123 ∈ K.tets ∧
+            e ∉ τ.verts ∧
+              τ.v0 ∈ ρ012.verts ∧
+                τ.v1 ∈ ρ012.verts ∧
+                  τ.v2 ∈ ρ012.verts ∧
+                    e ∈ ρ012.verts ∧
+                      τ.v0 ∈ ρ013.verts ∧
+                        τ.v1 ∈ ρ013.verts ∧
+                          τ.v3 ∈ ρ013.verts ∧
+                            e ∈ ρ013.verts ∧
+                              τ.v0 ∈ ρ023.verts ∧
+                                τ.v2 ∈ ρ023.verts ∧
+                                  τ.v3 ∈ ρ023.verts ∧
+                                    e ∈ ρ023.verts ∧
+                                      τ.v1 ∈ ρ123.verts ∧
+                                        τ.v2 ∈ ρ123.verts ∧
+                                          τ.v3 ∈ ρ123.verts ∧
+                                            e ∈ ρ123.verts ∧
+                                              (∀ v ∈ ρ012.verts, v = τ.v0 ∨ v = τ.v1 ∨ v = τ.v2 ∨ v = e) ∧
+                                                (∀ v ∈ ρ013.verts, v = τ.v0 ∨ v = τ.v1 ∨ v = τ.v3 ∨ v = e) ∧
+                                                  (∀ v ∈ ρ023.verts, v = τ.v0 ∨ v = τ.v2 ∨ v = τ.v3 ∨ v = e) ∧
+                                                    (∀ v ∈ ρ123.verts, v = τ.v1 ∨ v = τ.v2 ∨ v = τ.v3 ∨ v = e) ∧
+                                                      ∀ σ ∈ K.tets, σ = τ ∨ σ = ρ012 ∨ σ = ρ013 ∨ σ = ρ023 ∨ σ = ρ123
+Poincare.ClosedTriangulationCore.exists_move41Site_legalIn_or_globalFiveTetCluster_of_vertexDegree_eq_four
+  {K : Triangulation} (hcore : ClosedTriangulationCore K) (hlinks : ∀ v ∈ vertexSupport K, VertexLinkConnected K v)
+  (hconn : TetrahedronVertexOverlapConnected K) (v : ℕ) (hdegree : vertexDegree K v = 4) :
+  ∃ s,
+    s.e = v ∧
+      (s.LegalIn K ∨
+        ∃ tau₀ tau₁ tau₂ tau₃ target,
+          tau₀ ∈ K.tets ∧
+            SameTetVertices tau₀ s.sourceTet₀ ∧
+              tau₁ ∈ K.tets ∧
+                SameTetVertices tau₁ s.sourceTet₁ ∧
+                  tau₂ ∈ K.tets ∧
+                    SameTetVertices tau₂ s.sourceTet₂ ∧
+                      tau₃ ∈ K.tets ∧
+                        SameTetVertices tau₃ s.sourceTet₃ ∧
+                          target ∈ K.tets ∧
+                            SameTetVertices target s.targetTet ∧
+                              [tau₀, tau₁, tau₂, tau₃, target].Nodup ∧
+                                ∀ rho ∈ K.tets, rho = tau₀ ∨ rho = tau₁ ∨ rho = tau₂ ∨ rho = tau₃ ∨ rho = target)
+Poincare.ClosedTriangulationCore.exists_topology_preserving_PhiSupport_descent_of_degree_four {K : Triangulation}
+  (hcore : ClosedTriangulationCore K) (hlinks : ∀ v ∈ vertexSupport K, VertexLinkConnected K v)
+  (hconn : TetrahedronVertexOverlapConnected K) (hphi : 0 < PhiSupport K) {v : ℕ} (_hv : v ∈ vertexSupport K)
+  (hdegree : vertexDegree K v = 4) :
+  ∃ K',
+    ClosedTriangulationCore K' ∧
+      PhiSupport K' < PhiSupport K ∧
+        Nonempty (triangulationTopologicalGeometricCarrier K ≃ₜ triangulationTopologicalGeometricCarrier K')
+Poincare.ClosedTriangulationCore.vertexDegree_ge_four_of_mem_vertexSupport {K : Triangulation}
+  (hcore : ClosedTriangulationCore K) {v : ℕ} (hv : v ∈ vertexSupport K) : 4 ≤ vertexDegree K v
+Poincare.ClosedTriangulationCore.exists_vertexLinkStar_coveringCycle_of_topologicalThreeManifold {K : Triangulation}
+  (hcore : ClosedTriangulationCore K) (hM : TriangulationRealizationIsClosedConnectedTopologicalThreeManifold K)
+  {v x : ℕ} (hrep : VertexLinkVertexRepresented K v x) :
+  ∃ sigma p, p.IsCycle ∧ 3 ≤ p.length ∧ ∀ (tau : { rho // rho ∈ vertexLinkStarTriangles K v x }), tau ∈ p.support
+Poincare.ClosedTriangulationCore.move23Site_simpleBistellarData {K : Triangulation} (hcore : ClosedTriangulationCore K)
+  (s : Move23Site) (hlegal : s.LegalIn K) :
+  [s.a, s.b, s.c, s.d, s.e].Nodup ∧
+    (∃! τL, τL ∈ K.tets ∧ SameTetVertices τL s.leftTet) ∧
+      (∃! τR, τR ∈ K.tets ∧ SameTetVertices τR s.rightTet) ∧
+        s.leftTet.verts.Nodup ∧
+          s.rightTet.verts.Nodup ∧ s.newTet₀.verts.Nodup ∧ s.newTet₁.verts.Nodup ∧ s.newTet₂.verts.Nodup
+Poincare.ClosedTriangulationCore.move41Site_center_vertexDegree_eq_four {K : Triangulation}
+  (hcore : ClosedTriangulationCore K) (s : Move41Site) (hlegal : s.LegalIn K) : vertexDegree K s.e = 4
+'Poincare.ClosedTriangulationCore.exists_five_tet_global_classification_of_overlapConnected' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.exists_move41Site_legalIn_or_globalFiveTetCluster_of_vertexDegree_eq_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.exists_topology_preserving_PhiSupport_descent_of_degree_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.vertexDegree_ge_four_of_mem_vertexSupport' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.exists_vertexLinkStar_coveringCycle_of_topologicalThreeManifold' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.move23Site_simpleBistellarData' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.move41Site_center_vertexDegree_eq_four' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
