@@ -69,6 +69,12 @@ Earlier merged work (#105–#112) develops and constrains recurrent high-fan con
 
 These are local/structural results. They do **not** by themselves exclude every possible recurrent high-fan configuration and do not prove `Poincare.JIID` or the Poincaré conjecture.
 
+## Replayed high-fan obstruction and G2 recovery — 2026-11-29 UTC
+
+**COMPUTATION_PASS — merged [PR #205](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/205).** At pinned candidate `3c36e9f75b57b920805a5007e03300f747a48665`, all three archived Python scripts passed source-integrity checks and fresh Mac execution. The C6 census records 576 ordered witness states and 288 ordered two-step return pairs; C6 itself admits strict combinatorial descent (PhiSupport 12 to 8). The CREEPER audit records a 51-tetrahedron sphere fixture (18 vertices, minimum vertex degree 8) with PhiSupport 132, no legal 3-to-2 move, all 96 legal 2-to-3 moves increasing PhiSupport to 136, and all 51 tested 1-to-4 moves increasing it to 140. This excludes universal strict single-move normalization descent on the tested sphere; it does not refute a statement restricted to nonspherical inputs or exclude stabilized paths. [Exact source](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/e5755492dbe97822733cc2b07d12aa7bb507d257/docs/certificates/high_fan_creeper_2026-11-23/poincare_creeper_2cycle_audit.py) · [C6 census](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/e5755492dbe97822733cc2b07d12aa7bb507d257/research/certificates/high_fan_c6/census_two_step.py). No new Lean theorem or fresh baseline axiom replay is claimed.
+
+**Research checkpoint — [PR #206](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/206), unmerged at this dated checkpoint.** At original candidate `5cd24e0217a40ec7005210c4379755bf7d08c203`, 12 source files and both exact arithmetic scripts passed Mac replay (7,304 cyclic-cone checks and 28,695 general-cone chain checks). The abstract graph-cone unique-filling paper proof applies over abelian coefficient groups; the archived Lean certificate retains its historical receipt and two candidates remain NOT_RUN. Fresh standalone Lean verification, geometric G2 disk homeomorphism, universal stabilized descent and the independent global derivation remain OPEN. No production theorem promotion.
+
 ## LocalDelta
 
 - `lean/Poincare/LocalDelta.lean` records local Pachner-move delta classification for the **degree-four** `defect` function.
