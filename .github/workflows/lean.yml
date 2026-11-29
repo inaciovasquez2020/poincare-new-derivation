@@ -540,3 +540,40 @@ jobs:
 
       - name: Principal theorem axiom audit
         run: lake env lean lean/Poincare/DegreeFourAxiomAudit.lean
+
+      - name: Verify unconditional cycle-join descent
+        shell: bash
+        run: |
+          set -euo pipefail
+          lake build Poincare.CycleJoinClosedCoreCertificate
+          TMP="$(mktemp -d)"
+          printf '%s\n' \
+            'import Poincare.CycleJoinClosedCoreCertificate' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin_seed' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin_escape' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin44_closedCore' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin44_escape' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin_closedCore' \
+            '#print axioms Poincare.CycleJoinEscapeCandidate.cycleJoin_escape_unconditional' > "$TMP/Audit.lean"
+          lake env lean "$TMP/Audit.lean" | tee "$TMP/axioms.log"
+          python3 - "$TMP/axioms.log" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          
+          names = ['Poincare.CycleJoinEscapeCandidate.cycleJoin_seed', 'Poincare.CycleJoinEscapeCandidate.cycleJoin_escape', 'Poincare.CycleJoinEscapeCandidate.cycleJoin44_closedCore', 'Poincare.CycleJoinEscapeCandidate.cycleJoin44_escape', 'Poincare.CycleJoinEscapeCandidate.cycleJoin_closedCore', 'Poincare.CycleJoinEscapeCandidate.cycleJoin_escape_unconditional']
+          report = Path(sys.argv[1]).read_text()
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          
+          for name in names:
+              m = re.search(
+                  "'" + re.escape(name) +
+                  r"' depends on axioms:\s*\[([^\]]*)\]", report
+              )
+              assert m is not None, name
+              found = {x.strip() for x in m.group(1).split(",")}
+              assert found <= allowed, (name, found)
+              print("AXIOM_PASS:", name)
+          
+          print("CYCLE_JOIN_AXIOM_AUDIT := PASS")
+          PY
