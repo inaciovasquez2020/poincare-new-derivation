@@ -1,0 +1,50 @@
+{
+  "status": "COMPUTATION_PASS",
+  "scope": "genus 3, identity exponent-sum matrix, total cyclic length 21, necessary full-support Whitehead graph criterion and compatible planar scar orders",
+  "python": "3.13.5",
+  "networkx": "3.6.1",
+  "execution": "temporary container; fresh replay completed within 45 second external timeout",
+  "candidate_words": [
+    24,
+    24,
+    24
+  ],
+  "candidate_triples": 13824,
+  "union_graphs": 45,
+  "rotation_products_tested": 53168,
+  "compatible_triples": 32,
+  "class_sizes": [
+    8,
+    24
+  ],
+  "quotients": {
+    "A5": {
+      "order": 60,
+      "transitions": 360
+    },
+    "SL2_F29": {
+      "order": 24360,
+      "transitions": 146160
+    },
+    "PSL2_F29": {
+      "order": 12180
+    }
+  },
+  "source_blob": "f5f44311f91a61d5c487524bc9771eec6b4df1a3",
+  "source_sha256": "64b607bd23ccbcbd2d9475782123062ada67396e0939c34f7a0a98f6d30a6cea",
+  "log_blob": "c0587f6f6bf1b375646cf83545646e454556f2e4",
+  "log_sha256": "669561957d6c7e44d40d25b030cfef7bc9ddfda07bdc754ca35cf20032d13065",
+  "historical_mac_lean_receipt": {
+    "reported_total": 24,
+    "reported_custom_axioms": 0,
+    "reported_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+    "fresh_replay": "NOT_RUN",
+    "source_included": false
+  },
+  "base": "a102431481ea425eacaaa25a342c5661f46f0e29",
+  "paper_level_geometric_reduction": "NOT_LEAN_VERIFIED",
+  "universal_wall_breaking": "OPEN",
+  "universal_profitable_primitive_exposure": "OPEN",
+  "global_jiid": "OPEN",
+  "novelty": "NOT_ASSESSED"
+}
