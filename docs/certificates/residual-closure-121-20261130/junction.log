@@ -1,0 +1,5 @@
+'JunctionAccounting.anchored_n4' does not depend on any axioms
+'JunctionAccounting.nonzero_face_23' does not depend on any axioms
+'JunctionAccounting.residual_edge_32' does not depend on any axioms
+'JunctionAccounting.fully_residual_32' does not depend on any axioms
+'Poincare.junction_chord_bypass_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]

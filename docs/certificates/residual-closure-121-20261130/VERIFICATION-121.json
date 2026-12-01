@@ -1,0 +1,15 @@
+{
+  "result": "LEAN_VERIFIED",
+  "target": "ResidualClosureBridge.exact_move23_closure",
+  "elapsed_seconds": 51.428155249999996,
+  "repair": "explicit_non_destructive_equality_rewrite",
+  "theorem_statement_changed": false,
+  "hypotheses_changed": false,
+  "axioms": [],
+  "previous_inventory": 120,
+  "new_verified_targets": 1,
+  "combined_inventory": 121,
+  "native_triangulation_instantiation": "OPEN",
+  "universal_junction_elimination": "OPEN",
+  "global_poincare": "OPEN"
+}

@@ -1,0 +1,21 @@
+{
+  "result": "LEAN_VERIFIED",
+  "previous_inventory": 115,
+  "new_local_laws": 4,
+  "new_native_composition": 1,
+  "combined_inventory": 120,
+  "axioms": {
+    "JunctionAccounting.anchored_n4": [],
+    "JunctionAccounting.nonzero_face_23": [],
+    "JunctionAccounting.residual_edge_32": [],
+    "JunctionAccounting.fully_residual_32": [],
+    "Poincare.junction_chord_bypass_carrier": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "native_residual_closure_bridge": "OPEN",
+  "peripheral_quotient_geometry": "OPEN",
+  "universal_junction_elimination": "OPEN"
+}

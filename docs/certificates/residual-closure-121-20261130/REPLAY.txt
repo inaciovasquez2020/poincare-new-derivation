@@ -1,0 +1,13 @@
+Use the recorded base revision and Lean toolchain.
+Include this directory and existing repository/dependency
+build libraries in LEAN_PATH.
+
+Compile sequentially:
+
+lean -o TripleDualNativeMoves.olean TripleDualNativeMoves.lean
+lean -o JunctionAccounting.olean JunctionAccounting.lean
+lean -o ExactResidualClosure.olean ExactResidualClosure.lean
+
+Stop on the first compiler error.
+Audit printed axioms.
+The new closure theorem must depend on no axioms.

@@ -1,0 +1,2 @@
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/residual-closure-rewrite.4LG3htw3/ExactResidualClosure.lean:109:2: warning: Try this: intro C D W hde hfresh had hae hbd hbe hcd hce hi1 hi2 hi3
+'ResidualClosureBridge.exact_move23_closure' does not depend on any axioms

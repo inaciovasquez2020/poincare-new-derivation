@@ -1,0 +1,1 @@
+Lean (version 4.30.0-rc1, arm64-apple-darwin24.6.0, commit 714601baf118066cbf3f282361339c6d06665b2a, Release)

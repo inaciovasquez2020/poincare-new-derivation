@@ -1,0 +1,31 @@
+TripleDualNativeMoves.lean:98:20: warning: Local variable 'a' resembles constructor 'ResidualTripleMoves.Anchor.a' - write '.a' (with a dot) or 'ResidualTripleMoves.Anchor.a' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+TripleDualNativeMoves.lean:122:5: warning: Local variable 'a' resembles constructor 'ResidualTripleMoves.Anchor.a' - write '.a' (with a dot) or 'ResidualTripleMoves.Anchor.a' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+TripleDualNativeMoves.lean:142:5: warning: Local variable 'd' resembles constructor 'ResidualTripleMoves.Anchor.d' - write '.d' (with a dot) or 'ResidualTripleMoves.Anchor.d' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+TripleDualNativeMoves.lean:149:5: warning: Local variable 'd' resembles constructor 'ResidualTripleMoves.Anchor.d' - write '.d' (with a dot) or 'ResidualTripleMoves.Anchor.d' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+TripleDualNativeMoves.lean:176:19: warning: Local variable 'd' resembles constructor 'ResidualTripleMoves.Anchor.d' - write '.d' (with a dot) or 'ResidualTripleMoves.Anchor.d' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+TripleDualNativeMoves.lean:181:5: warning: Local variable 'd' resembles constructor 'ResidualTripleMoves.Anchor.d' - write '.d' (with a dot) or 'ResidualTripleMoves.Anchor.d' to use the constructor.
+
+Note: This linter can be disabled with `set_option linter.constructorNameAsVariable false`
+'ResidualTripleMoves.anchored_local_neutral' does not depend on any axioms
+'ResidualTripleMoves.triple_face_exact_debt' does not depend on any axioms
+'ResidualTripleMoves.fully_residual_removal' does not depend on any axioms
+'Poincare.tripleDual_inverse41_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.ClosedTriangulationCore.move23GeometricCarrierHomeomorph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.move32GeometricCarrierHomeomorph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
+'Poincare.ClosedTriangulationCore.move41GeometricCarrierHomeomorph' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound]
