@@ -1,0 +1,31 @@
+{
+  "base": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "checkpoint": 142,
+  "result": "COMPUTATION_PASS",
+  "python": "3.9.6 (default, Dec  2 2025, 07:27:58) \n[Clang 17.0.0 (clang-1700.6.3.2)]",
+  "population_count": "bin_count_compatible",
+  "candidate_edge_subsets": 346104,
+  "spanning_trees": 82944,
+  "complete_initial_closures": 82944,
+  "fixed_seed_escape_replays": 39852,
+  "resolved_edge_counts": [
+    24,
+    25,
+    24,
+    23
+  ],
+  "junction_counts": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "defect_counts": [
+    32,
+    36,
+    32,
+    28
+  ],
+  "elapsed_seconds": 5.21108875,
+  "global_poincare": "OPEN"
+}

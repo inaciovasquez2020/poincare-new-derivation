@@ -22,6 +22,20 @@ jobs:
         with:
           use-github-cache: false
 
+      - name: Verify Poincaré consolidation
+        shell: bash
+        run: |
+          certificate=docs/certificates/poincare-consolidation-20261201
+          lake build Poincare.NativeDualProfit Poincare.FinalConditionalJIID Poincare.GlobalDescentEquivalence Poincare.StabilizedFinitePathDescent Poincare.PhiSupportEulerCount
+          lake env lean "$certificate/AxiomAudit.lean" > "$RUNNER_TEMP/poincare-consolidation-axioms.txt"
+          python3 "$certificate/verify_axioms.py" < "$RUNNER_TEMP/poincare-consolidation-axioms.txt"
+          python3 docs/certificates/finite-descent-certificates-20261201/replay_all.py
+          (
+            cd docs/certificates/structural-descent-reductions-20261129
+            sha256sum -c SHA256SUMS
+            python3 audit.py | diff -u verification.log -
+          )
+
       - name: Verify corrected Perelman interface and its axiom dependencies
         shell: bash
         run: |

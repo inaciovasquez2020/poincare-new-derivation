@@ -1,0 +1,46 @@
+{
+  "base": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "previous_inventory": 138,
+  "modules": [
+    {
+      "module": "NativeDualProfitLocal",
+      "compiler_exit": 0,
+      "elapsed_seconds": 30.382741334
+    },
+    {
+      "module": "NativeDualProfit",
+      "compiler_exit": 0,
+      "elapsed_seconds": 4.065646167000001
+    }
+  ],
+  "axiom_audit": {
+    "Poincare.NativeResidual.strict_residual_contraction_local": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.NativeResidual.strict_native_contraction_junction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.NativeResidual.native_move23_exact_defect": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.NativeResidual.native_dual_profit_contraction": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "strict_native_junction_descent": "LEAN_VERIFIED",
+  "native_exact_defect": "LEAN_VERIFIED",
+  "native_dual_profit": "LEAN_VERIFIED",
+  "universal_dual_profit_selection": "OPEN",
+  "global_poincare": "OPEN",
+  "result": "LEAN_VERIFIED",
+  "new_audited_targets": 4,
+  "combined_inventory": 142
+}
