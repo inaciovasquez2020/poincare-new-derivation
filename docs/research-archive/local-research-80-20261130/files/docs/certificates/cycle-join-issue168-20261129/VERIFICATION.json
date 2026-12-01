@@ -1,0 +1,40 @@
+{
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "source_sha256": "2a5f1f788d427dd4db3c56632f23cde2860b070cf81aa26dc1bff515ae8f295a",
+  "compilation": "PASS",
+  "axiom_audit": "PASS",
+  "declarations": {
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin_seed": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin_escape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin44_closedCore": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin44_escape": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin_closedCore": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CycleJoinEscapeCandidate.cycleJoin_escape_unconditional": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "production_integration": "NOT_RUN",
+  "universal_affordability": "OPEN",
+  "global_poincare_independent": "OPEN"
+}

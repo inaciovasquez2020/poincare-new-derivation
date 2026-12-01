@@ -1,0 +1,12 @@
+{
+  "revision": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "lean": "4.30.0-rc1",
+  "historical_mac_compilation": "PASS",
+  "axiom_audit": "PASS",
+  "verified_declarations": 17,
+  "consolidated_audit_entries": 94,
+  "new_computational_tests": 0,
+  "geometric_preparation": "OPEN",
+  "universal_stabilized_descent": "OPEN",
+  "global_poincare_independent": "OPEN"
+}

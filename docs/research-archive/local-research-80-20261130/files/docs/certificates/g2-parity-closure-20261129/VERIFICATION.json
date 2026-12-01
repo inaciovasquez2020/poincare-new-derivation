@@ -1,0 +1,147 @@
+{
+  "archived_utc": "2026-11-29T08:16:28.383194+00:00",
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "branch": "work/first-nonzero-reentry-20261027",
+  "pre_archive_status": "?? docs/certificates/reentry_2026-11-15/DUAL_POTENTIAL_LEAN_RECEIPT.md\n?? lean/Poincare/DualPotentialReconstruction.lean",
+  "mathlib_pin": "05c4d64fa23b17a64c9ad4c53778102319544ac6",
+  "source_sha256": "b2eeb4faf3c790d2bc9cacd17a6518f11897a0ca022301a6fcd1a28eeb21de6e",
+  "compiler_log_sha256": "e7d81499224667d6b4c36d7c4f799f4da4eb5335a0fdadd5c5127f65ef50b111",
+  "compilation": "PASS_REPORTED_LOCAL_REPLAY",
+  "axiom_audit": "PASS",
+  "audited_declarations": {
+    "Poincare.ExternalTransfer.covering_section_of_simplyConnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ExternalTransfer.covering_injective_of_continuous_section": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ExternalTransfer.OpenCoverModTwoCocycle.bundle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ExternalTransfer.OpenCoverModTwoCocycle.bundle_isCoveringMap": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ExternalTransfer.OpenCoverModTwoCocycle.exact_of_simplyConnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.consolidated_carrier_locPathConnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.consolidated_positive_star_preconnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_ambient_cocycle_exact_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_vertex_link_cocycle_exact_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_vertex_link_mod2_h1_zero_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_link_extraction_injective_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_local_tet_potential_of_link_cycle_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_mem_actualFaces_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_face_cycle_restriction_boundary_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_face_cycle_restricts_to_link_cycle_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_local_tet_potential_of_face_cycle_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_local_face_potentials_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_edge_star_transition_invariant_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_face_cycle_transition_cocycle_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_global_face_potential_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_actual_face_cycle_is_boundary_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_reentry_sphere_cycle_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_reentry_potential_constant_star_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_no_nonself_complement_edge_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.g2_no_witnessed_reentry_candidate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "actual_simplicial_incidence_transport": "LEAN_VERIFIED",
+  "vertex_link_homological_exactness": "LEAN_VERIFIED",
+  "local_to_global_potential_gluing": "LEAN_VERIFIED",
+  "witnessed_reentry_exclusion": "LEAN_VERIFIED",
+  "affordable_edge_preparation": "OPEN",
+  "universal_stabilized_descent": "OPEN",
+  "global_poincare_independent": "OPEN",
+  "fresh_ci": "NOT_RUN",
+  "independent_review": "NOT_RUN"
+}

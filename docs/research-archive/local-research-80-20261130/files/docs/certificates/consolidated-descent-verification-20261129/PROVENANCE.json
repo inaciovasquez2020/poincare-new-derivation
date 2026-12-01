@@ -1,0 +1,14 @@
+{
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "g2_original_source_sha256": "b2eeb4faf3c790d2bc9cacd17a6518f11897a0ca022301a6fcd1a28eeb21de6e",
+  "g2_audited_source_sha256": "9c6769949b09adec9d1d4b040fca9dcc2b59f2e1e0447b807114a638490e4446",
+  "dual_original_source_sha256": "f5b5f1b1cf367872c2a50012d96f68742e7f6ea6d48548eaf154a9c541a38f4c",
+  "declarations": {
+    "ConsolidatedParityClosure": 25,
+    "DualPotentialReconstruction": 7,
+    "DescentArithmetic": 26
+  },
+  "total": 58,
+  "publication": "NOT_AUTHORIZED_FOR_THIS_ARCHIVE",
+  "global_poincare_independent": "OPEN"
+}

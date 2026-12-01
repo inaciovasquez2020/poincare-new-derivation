@@ -1,0 +1,57 @@
+{
+  "archived_utc": "2026-11-29T21:26:43.572661+00:00",
+  "axiom_audit": {
+    "Poincare.CertifiedPachnerPath.homeomorphic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.CertifiedPachnerStep.homeomorphic": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.JIIDU16Audit.blocker_budget": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.JIIDU16Audit.boundary_cone_budget": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.JIIDU16Audit.certified_descent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.JIIDU16Audit.exact_defect": [],
+    "Poincare.JIIDU16Audit.fresh_cone_budget": [
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "certified_moves": 16,
+  "dependency_pins": {
+    "Cli": "f7d0ca7c926cdde0562af20394dd25d028b839a5",
+    "LeanSearchClient": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+    "Qq": "7aa86cb20b8458748dc24d55dab2d7ea01161057",
+    "aesop": "f74c7555aaa94eadd7b7bff9170f7983f92aac21",
+    "batteries": "bf597c77bf9b8e66720d724928207f5911533113",
+    "importGraph": "86503d416c875fdcf3b6b6c54c22581e96c6bda7",
+    "mathlib": "05c4d64fa23b17a64c9ad4c53778102319544ac6",
+    "plausible": "f449eabb8f7e3feef0366856c20e28a6d2c97ee3",
+    "proofwidgets": "82d457fb3bdd9efadbae06608ff337d689efdddf"
+  },
+  "final_phi": 348,
+  "fresh_rebuild": "NOT_RUN",
+  "global_jiid": "OPEN",
+  "host_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "initial_phi": 352,
+  "lean_toolchain": "leanprover/lean4:v4.30.0-rc1",
+  "lean_verification": "PASS_PREVIOUS_HOST_RUN",
+  "original_project_head": "03172442ae2d83ed0630c92b6aeb795269168e7a",
+  "publication": "NOT_PERFORMED",
+  "source_sha256": "56b2aabfca973ef92a546fee4d75e1fccc2640148622a8e65f60f5eb43a842ba",
+  "universal_geometric_coverage": "OPEN",
+  "universal_stabilized_descent": "OPEN"
+}

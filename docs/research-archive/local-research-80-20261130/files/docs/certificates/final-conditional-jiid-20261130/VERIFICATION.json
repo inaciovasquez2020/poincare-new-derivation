@@ -1,0 +1,22 @@
+{
+  "allowed_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "axiom_audit": "PASS",
+  "checkpoint": 135,
+  "conditional_assembly": "LEAN_VERIFIED",
+  "covering_surgery_formal_bridge": "OPEN",
+  "custom_axioms": 0,
+  "fresh_rebuild": "NOT_RUN",
+  "lean_version": "4.30.0-rc1",
+  "open_placeholders": 1,
+  "parent_checkpoint": 134,
+  "placeholder": "SimplyConnectedGlobalPhiSupportDescent",
+  "placeholder_status": "UNPROVED",
+  "publication": "NOT_PERFORMED",
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "theorem": "Poincare.JIID_final_conditional",
+  "unconditional_jiid": "OPEN"
+}
