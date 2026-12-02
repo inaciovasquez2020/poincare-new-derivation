@@ -1,0 +1,283 @@
+{
+  "result": "COMPUTATION_PASS",
+  "python": "3.9.6 (default, Dec  2 2025, 07:27:58) \n[Clang 17.0.0 (clang-1700.6.3.2)]",
+  "source_sha256": "270e8a978fa4c8b5655b78bbcc43465f0ae898c4cab5ad9d5af0095d2a41ec4c",
+  "moves": {
+    "23": 7,
+    "32": 8,
+    "41": 1
+  },
+  "path": [
+    [
+      "23",
+      [
+        0,
+        33,
+        42,
+        34,
+        39
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        38,
+        41,
+        34,
+        35
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        33,
+        41,
+        34,
+        40
+      ]
+    ],
+    [
+      "32",
+      [
+        34,
+        35,
+        40,
+        0,
+        41
+      ]
+    ],
+    [
+      "32",
+      [
+        34,
+        39,
+        40,
+        0,
+        33
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        34,
+        38,
+        35,
+        37
+      ]
+    ],
+    [
+      "32",
+      [
+        35,
+        37,
+        44,
+        0,
+        38
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        37,
+        42,
+        34,
+        36
+      ]
+    ],
+    [
+      "32",
+      [
+        34,
+        36,
+        39,
+        0,
+        42
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        39,
+        40,
+        34,
+        43
+      ]
+    ],
+    [
+      "32",
+      [
+        34,
+        35,
+        43,
+        0,
+        40
+      ]
+    ],
+    [
+      "32",
+      [
+        34,
+        36,
+        43,
+        0,
+        39
+      ]
+    ],
+    [
+      "23",
+      [
+        0,
+        34,
+        36,
+        37,
+        43
+      ]
+    ],
+    [
+      "32",
+      [
+        35,
+        37,
+        43,
+        0,
+        34
+      ]
+    ],
+    [
+      "32",
+      [
+        37,
+        43,
+        44,
+        0,
+        36
+      ]
+    ],
+    [
+      "41",
+      [
+        0,
+        35,
+        37,
+        43,
+        44
+      ]
+    ]
+  ],
+  "profile": [
+    {
+      "tets": 600,
+      "vertices": 120,
+      "center_degree": 20,
+      "phi": 1920
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 20,
+      "phi": 1924
+    },
+    {
+      "tets": 602,
+      "vertices": 120,
+      "center_degree": 20,
+      "phi": 1928
+    },
+    {
+      "tets": 603,
+      "vertices": 120,
+      "center_degree": 20,
+      "phi": 1932
+    },
+    {
+      "tets": 602,
+      "vertices": 120,
+      "center_degree": 18,
+      "phi": 1928
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 16,
+      "phi": 1924
+    },
+    {
+      "tets": 602,
+      "vertices": 120,
+      "center_degree": 16,
+      "phi": 1928
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 14,
+      "phi": 1924
+    },
+    {
+      "tets": 602,
+      "vertices": 120,
+      "center_degree": 14,
+      "phi": 1928
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 12,
+      "phi": 1924
+    },
+    {
+      "tets": 602,
+      "vertices": 120,
+      "center_degree": 12,
+      "phi": 1928
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 10,
+      "phi": 1924
+    },
+    {
+      "tets": 600,
+      "vertices": 120,
+      "center_degree": 8,
+      "phi": 1920
+    },
+    {
+      "tets": 601,
+      "vertices": 120,
+      "center_degree": 8,
+      "phi": 1924
+    },
+    {
+      "tets": 600,
+      "vertices": 120,
+      "center_degree": 6,
+      "phi": 1920
+    },
+    {
+      "tets": 599,
+      "vertices": 120,
+      "center_degree": 4,
+      "phi": 1916
+    },
+    {
+      "tets": 596,
+      "vertices": 119,
+      "center_degree": 0,
+      "phi": 1908
+    }
+  ],
+  "old_star_tets": 20,
+  "replacement_tets": 16,
+  "boundary_triangles": 20,
+  "exterior_preserved": 580,
+  "net_phi_drop": 12,
+  "elapsed": 0.044508084,
+  "global_poincare": "OPEN"
+}

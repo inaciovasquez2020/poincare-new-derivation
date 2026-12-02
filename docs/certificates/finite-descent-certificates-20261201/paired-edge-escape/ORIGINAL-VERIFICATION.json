@@ -1,0 +1,25 @@
+{
+  "result": "COMPUTATION_PASS",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "seed": 20261201,
+  "max_steps": 250,
+  "max_tets": 100,
+  "time_limit": 40,
+  "elapsed": 3.4489510440000686,
+  "cycle_joins": {
+    "states": 36,
+    "states_with_pair": 35,
+    "states_with_legal23_without_pair": 0,
+    "paired_witnesses": 3367,
+    "distinct_chord": 3220,
+    "equal_chord": 147
+  },
+  "random_walk": {
+    "states": 244,
+    "paired_witnesses": 3433,
+    "distinct_chord": 751,
+    "states_with_pair": 241,
+    "states_with_legal23_without_pair": 3,
+    "equal_chord": 2682
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "result": "COMPUTATION_PASS",
+  "search_status": "EXHAUSTED_TWO_EXPANSION_THREE_CONTRACTION",
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "elapsed": 9.817547065000099,
+  "vertices": 120,
+  "edges": 720,
+  "triangles": 1200,
+  "tetrahedra": 600,
+  "supporting_facets": 600,
+  "edge_incidence": 5,
+  "vertex_degree": 20,
+  "phi": 1920,
+  "initial_legal_expansions": 1200,
+  "initial_legal_contractions": 0,
+  "first_expansion": [
+    0,
+    33,
+    34,
+    41,
+    42
+  ],
+  "first_expansion_legal_contractions": 1,
+  "second_expansions_examined": 1199,
+  "contraction_nodes_by_depth": [
+    1199,
+    2404,
+    2392,
+    0
+  ],
+  "witness": null,
+  "defect_profile": null,
+  "global_poincare": "OPEN"
+}

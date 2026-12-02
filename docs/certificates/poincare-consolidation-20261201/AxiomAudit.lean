@@ -1,0 +1,160 @@
+import Poincare.NativeDualProfit
+import Poincare.FinalConditionalJIID
+import Poincare.GlobalDescentEquivalence
+import Poincare.StabilizedFinitePathDescent
+import Poincare.PhiSupportEulerCount
+
+#print Poincare.SimplyConnectedGlobalPhiSupportDescent
+#print Poincare.SimplyConnectedStabilizedPathDescent
+#print Poincare.JIIDGeometricPlaceholder
+
+
+-- NativeFaceBridge
+#check Poincare.NativeResidual.old_patch_faces
+#print axioms Poincare.NativeResidual.old_patch_faces
+#check Poincare.NativeResidual.new_patch_faces
+#print axioms Poincare.NativeResidual.new_patch_faces
+#check Poincare.NativeResidual.exact_native_move23_face_decomposition
+#print axioms Poincare.NativeResidual.exact_native_move23_face_decomposition
+
+-- TripleDualNativeMoves
+#check ResidualTripleMoves.anchored_local_neutral
+#print axioms ResidualTripleMoves.anchored_local_neutral
+#check ResidualTripleMoves.triple_face_exact_debt
+#print axioms ResidualTripleMoves.triple_face_exact_debt
+#check ResidualTripleMoves.fully_residual_removal
+#print axioms ResidualTripleMoves.fully_residual_removal
+#check Poincare.tripleDual_inverse41_carrier
+#print axioms Poincare.tripleDual_inverse41_carrier
+#check Poincare.ClosedTriangulationCore.move23GeometricCarrierHomeomorph
+#print axioms Poincare.ClosedTriangulationCore.move23GeometricCarrierHomeomorph
+#check Poincare.ClosedTriangulationCore.move32GeometricCarrierHomeomorph
+#print axioms Poincare.ClosedTriangulationCore.move32GeometricCarrierHomeomorph
+#check Poincare.ClosedTriangulationCore.move41GeometricCarrierHomeomorph
+#print axioms Poincare.ClosedTriangulationCore.move41GeometricCarrierHomeomorph
+
+-- JunctionAccounting
+#check JunctionAccounting.anchored_n4
+#print axioms JunctionAccounting.anchored_n4
+#check JunctionAccounting.nonzero_face_23
+#print axioms JunctionAccounting.nonzero_face_23
+#check JunctionAccounting.residual_edge_32
+#print axioms JunctionAccounting.residual_edge_32
+#check JunctionAccounting.fully_residual_32
+#print axioms JunctionAccounting.fully_residual_32
+#check Poincare.junction_chord_bypass_carrier
+#print axioms Poincare.junction_chord_bypass_carrier
+
+-- ExactResidualClosure
+#check ResidualClosureBridge.exact_move23_closure
+#print axioms ResidualClosureBridge.exact_move23_closure
+
+-- NativeExactClosure
+#check Poincare.NativeResidual.edge_comm
+#print axioms Poincare.NativeResidual.edge_comm
+#check Poincare.NativeResidual.faceClosed_of_same
+#print axioms Poincare.NativeResidual.faceClosed_of_same
+#check Poincare.NativeResidual.native_old_closed_iff
+#print axioms Poincare.NativeResidual.native_old_closed_iff
+#check Poincare.NativeResidual.native_new_closed_iff
+#print axioms Poincare.NativeResidual.native_new_closed_iff
+#check Poincare.NativeResidual.resolved_is_represented
+#print axioms Poincare.NativeResidual.resolved_is_represented
+#check Poincare.NativeResidual.exact_native_move23_closure
+#print axioms Poincare.NativeResidual.exact_native_move23_closure
+
+-- NativeAnchoredGeometry
+#check Poincare.NativeResidual.anchored_old_faces_preserved
+#print axioms Poincare.NativeResidual.anchored_old_faces_preserved
+#check Poincare.NativeResidual.anchored_face_projection
+#print axioms Poincare.NativeResidual.anchored_face_projection
+#check Poincare.NativeResidual.anchored_spoke_face
+#print axioms Poincare.NativeResidual.anchored_spoke_face
+
+-- NativeAnchoredClosure
+#check Poincare.NativeResidual.exact_native_anchored_closure
+#print axioms Poincare.NativeResidual.exact_native_anchored_closure
+
+-- NativeJunctionCount
+#check Poincare.NativeResidual.fullResidual_sameTet
+#print axioms Poincare.NativeResidual.fullResidual_sameTet
+#check Poincare.NativeResidual.junctionCount_move41_split
+#print axioms Poincare.NativeResidual.junctionCount_move41_split
+#check Poincare.NativeResidual.native_anchored_junctionCount_eq
+#print axioms Poincare.NativeResidual.native_anchored_junctionCount_eq
+
+-- NativeResidualContraction
+#check Poincare.NativeResidual.native_residual_diagonal_contraction
+#print axioms Poincare.NativeResidual.native_residual_diagonal_contraction
+#check Poincare.NativeResidual.junctionCount_antitone
+#print axioms Poincare.NativeResidual.junctionCount_antitone
+
+-- NativeContractionCount
+#check Poincare.NativeResidual.residual_contraction_local_count
+#print axioms Poincare.NativeResidual.residual_contraction_local_count
+#check Poincare.NativeResidual.native_residual_contraction_junctionCount_le
+#print axioms Poincare.NativeResidual.native_residual_contraction_junctionCount_le
+
+-- NativeDualProfitLocal
+#check Poincare.NativeResidual.strict_residual_contraction_local
+#print axioms Poincare.NativeResidual.strict_residual_contraction_local
+#check Poincare.NativeResidual.strict_native_contraction_junction
+#print axioms Poincare.NativeResidual.strict_native_contraction_junction
+
+-- NativeDualProfit
+#check Poincare.NativeResidual.native_move23_exact_defect
+#print axioms Poincare.NativeResidual.native_move23_exact_defect
+#check Poincare.NativeResidual.native_dual_profit_contraction
+#print axioms Poincare.NativeResidual.native_dual_profit_contraction
+
+-- FinalConditionalJIID
+#check Poincare.JIID_final_conditional
+#print axioms Poincare.JIID_final_conditional
+
+-- TriangulationTopologicalNormalizedS3
+#check Poincare.ClosedTriangulationCore.realizationHomeomorphicToThreeSphere_of_PhiSupport_eq_zero
+#print axioms Poincare.ClosedTriangulationCore.realizationHomeomorphicToThreeSphere_of_PhiSupport_eq_zero
+#check Poincare.ClosedTriangulationCore.realizationHomeomorphicToThreeSphere_of_normalized
+#print axioms Poincare.ClosedTriangulationCore.realizationHomeomorphicToThreeSphere_of_normalized
+#check Poincare.exists_normalized_homeomorphic_triangulation_of_simplyConnected_global_PhiSupport_descent
+#print axioms Poincare.exists_normalized_homeomorphic_triangulation_of_simplyConnected_global_PhiSupport_descent
+#check Poincare.conditional_poincare_of_simplyConnected_global_PhiSupport_descent
+#print axioms Poincare.conditional_poincare_of_simplyConnected_global_PhiSupport_descent
+
+-- GlobalDescentEquivalence
+#check Poincare.simplyConnected_global_PhiSupport_descent_iff_every_core_has_normalized_homeomorphic_triangulation
+#print axioms Poincare.simplyConnected_global_PhiSupport_descent_iff_every_core_has_normalized_homeomorphic_triangulation
+
+-- StabilizedFinitePathDescent
+#check Poincare.CertifiedPachnerStep.homeomorphic
+#print axioms Poincare.CertifiedPachnerStep.homeomorphic
+#check Poincare.CertifiedPachnerPath.homeomorphic
+#print axioms Poincare.CertifiedPachnerPath.homeomorphic
+#check Poincare.stabilizedPathDescent_implies_globalDescent
+#print axioms Poincare.stabilizedPathDescent_implies_globalDescent
+#check Poincare.crossPolytopeBoundary4_stabilized_path_escape
+#print axioms Poincare.crossPolytopeBoundary4_stabilized_path_escape
+#check Poincare.crossPolytopeBoundary4_stabilized_path_strict_descent
+#print axioms Poincare.crossPolytopeBoundary4_stabilized_path_strict_descent
+#check Poincare.certifiedPachnerStep_iff_exactLabeledMove
+#print axioms Poincare.certifiedPachnerStep_iff_exactLabeledMove
+#check Poincare.CertifiedPachnerStep.move14_of_legal41_with_fresh_center
+#print axioms Poincare.CertifiedPachnerStep.move14_of_legal41_with_fresh_center
+#check Poincare.CertifiedPachnerPath.trans
+#print axioms Poincare.CertifiedPachnerPath.trans
+#check Poincare.CertifiedPachnerStep.target_closedCore
+#print axioms Poincare.CertifiedPachnerStep.target_closedCore
+#check Poincare.CertifiedPachnerPath.target_closedCore
+#print axioms Poincare.CertifiedPachnerPath.target_closedCore
+#check Poincare.CertifiedPachnerStep.source_closedCore
+#print axioms Poincare.CertifiedPachnerStep.source_closedCore
+#check Poincare.CertifiedPachnerPath.eq_or_closedCore_endpoints
+#print axioms Poincare.CertifiedPachnerPath.eq_or_closedCore_endpoints
+#check Poincare.sameTetVertices_relabel_iff
+#print axioms Poincare.sameTetVertices_relabel_iff
+
+-- PhiSupportEulerCount
+#check Poincare.ClosedTriangulationCore.PhiSupport_eq_four_mul_tets_sub_vertices
+#print axioms Poincare.ClosedTriangulationCore.PhiSupport_eq_four_mul_tets_sub_vertices
+#check Poincare.ClosedTriangulationCore.PhiSupport_add_four_mul_vertices_eq_four_mul_tets
+#print axioms Poincare.ClosedTriangulationCore.PhiSupport_add_four_mul_vertices_eq_four_mul_tets

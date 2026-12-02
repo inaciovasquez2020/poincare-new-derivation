@@ -1,0 +1,393 @@
+{
+  "result": "COMPUTATION_PASS",
+  "fixture": "U16",
+  "fixture_sha256": "4e4e4e280195ff124ceb19c5ca0934a3f5829b94ed9a45ca25537d89bf907ccb",
+  "scope": "one insertion, two successive expansions, first original-edge contraction",
+  "counts": {
+    "first_expansions": 416,
+    "second_expansions": 2496,
+    "first_original_edge_deletions": 768
+  },
+  "seed_count": 104,
+  "initial_edge_incidence_histogram": {
+    "4": 48,
+    "7": 16,
+    "5": 32,
+    "6": 16,
+    "8": 8
+  },
+  "activation_prefixes_per_degree_four_seed_edge": 4,
+  "per_seed_histogram": {
+    "(4, 24, 12)": 16,
+    "(4, 24, 8)": 64,
+    "(4, 24, 0)": 8,
+    "(4, 24, 4)": 16
+  },
+  "templates": {
+    "(2, 1, 3)": 384,
+    "(2, 1, 4)": 384
+  },
+  "first_witness": [
+    [
+      [
+        0,
+        1,
+        4,
+        6
+      ],
+      [
+        16
+      ]
+    ],
+    [
+      [
+        0,
+        1,
+        4
+      ],
+      [
+        9,
+        16
+      ]
+    ],
+    [
+      [
+        0,
+        4,
+        6
+      ],
+      [
+        7,
+        16
+      ]
+    ],
+    [
+      [
+        0,
+        4
+      ],
+      [
+        7,
+        9,
+        16
+      ]
+    ]
+  ],
+  "known_path": {
+    "moves": 13,
+    "phi_profile": [
+      352,
+      360,
+      364,
+      368,
+      364,
+      368,
+      364,
+      360,
+      364,
+      360,
+      364,
+      360,
+      356,
+      348
+    ],
+    "touched_original": 14,
+    "added": 13,
+    "exterior_preserved": 90,
+    "boundary_faces": 26,
+    "bad_boundary_edges": [
+      [
+        [
+          8,
+          15
+        ],
+        4
+      ]
+    ],
+    "minimum_star_cover_size": 3,
+    "minimum_star_covers": [
+      [
+        0,
+        1,
+        6
+      ],
+      [
+        0,
+        1,
+        8
+      ],
+      [
+        0,
+        2,
+        8
+      ],
+      [
+        0,
+        6,
+        7
+      ],
+      [
+        0,
+        7,
+        8
+      ],
+      [
+        1,
+        6,
+        8
+      ],
+      [
+        1,
+        7,
+        8
+      ],
+      [
+        2,
+        6,
+        8
+      ],
+      [
+        6,
+        7,
+        8
+      ]
+    ],
+    "trace": [
+      {
+        "move": [
+          4,
+          1
+        ],
+        "A": [
+          0,
+          1,
+          4,
+          6
+        ],
+        "B": [
+          16
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          3,
+          2
+        ],
+        "A": [
+          0,
+          1,
+          6
+        ],
+        "B": [
+          14,
+          16
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          3,
+          2
+        ],
+        "A": [
+          0,
+          4,
+          6
+        ],
+        "B": [
+          7,
+          16
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          0,
+          6
+        ],
+        "B": [
+          7,
+          14,
+          16
+        ],
+        "old_edges_deleted": [
+          [
+            0,
+            6
+          ]
+        ]
+      },
+      {
+        "move": [
+          3,
+          2
+        ],
+        "A": [
+          2,
+          3,
+          8
+        ],
+        "B": [
+          0,
+          6
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          2,
+          8
+        ],
+        "B": [
+          0,
+          6,
+          9
+        ],
+        "old_edges_deleted": [
+          [
+            2,
+            8
+          ]
+        ]
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          3,
+          8
+        ],
+        "B": [
+          0,
+          6,
+          15
+        ],
+        "old_edges_deleted": [
+          [
+            3,
+            8
+          ]
+        ]
+      },
+      {
+        "move": [
+          3,
+          2
+        ],
+        "A": [
+          1,
+          5,
+          7
+        ],
+        "B": [
+          2,
+          8
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          1,
+          7
+        ],
+        "B": [
+          2,
+          8,
+          15
+        ],
+        "old_edges_deleted": [
+          [
+            1,
+            7
+          ]
+        ]
+      },
+      {
+        "move": [
+          3,
+          2
+        ],
+        "A": [
+          0,
+          4,
+          16
+        ],
+        "B": [
+          1,
+          7
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          0,
+          16
+        ],
+        "B": [
+          1,
+          7,
+          14
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          2,
+          3
+        ],
+        "A": [
+          4,
+          16
+        ],
+        "B": [
+          1,
+          6,
+          7
+        ],
+        "old_edges_deleted": []
+      },
+      {
+        "move": [
+          1,
+          4
+        ],
+        "A": [
+          16
+        ],
+        "B": [
+          1,
+          6,
+          7,
+          14
+        ],
+        "old_edges_deleted": []
+      }
+    ]
+  },
+  "elapsed_seconds": 1.434999333000178,
+  "guards": {
+    "seconds": 60,
+    "prefixes": 100000
+  },
+  "python": "3.13.5 (main, Jul 15 2026, 20:25:40) [GCC 14.2.0]",
+  "global_poincare": "OPEN"
+}
