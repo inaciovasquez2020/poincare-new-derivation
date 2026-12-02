@@ -1,0 +1,39 @@
+{
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "source_sha256": "744d72905728c3a34402dcb135b8514cc1d7c0fa1bc9b541b93eb78d3295e159",
+  "compilation": "PASS",
+  "axiom_audit": "PASS",
+  "declarations": {
+    "Poincare.StabilizedSequence.preserves_closedCore": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.StabilizedSequence.trans": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.StabilizedSequence.of_move23_move32_sequence": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.StabilizedSequence.preserves_carrier": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.StabilizedSequence.strict_descent_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.StabilizedSequence.prepared_descent": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "production_integration": "NOT_RUN",
+  "universal_affordability": "OPEN",
+  "global_poincare_independent": "OPEN"
+}
