@@ -1,0 +1,356 @@
+{
+  "checkpoint": "CONVERGENCE XLVII",
+  "verified_parent_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "toolchain": "Lean (version 4.30.0-rc1, arm64-apple-darwin24.6.0, commit 714601baf118066cbf3f282361339c6d06665b2a, Release)",
+  "dependencies": {
+    "mathlib": "05c4d64fa23b17a64c9ad4c53778102319544ac6",
+    "plausible": "f449eabb8f7e3feef0366856c20e28a6d2c97ee3",
+    "LeanSearchClient": "c5d5b8fe6e5158def25cd28eb94e4141ad97c843",
+    "importGraph": "86503d416c875fdcf3b6b6c54c22581e96c6bda7",
+    "proofwidgets": "82d457fb3bdd9efadbae06608ff337d689efdddf",
+    "aesop": "f74c7555aaa94eadd7b7bff9170f7983f92aac21",
+    "Qq": "7aa86cb20b8458748dc24d55dab2d7ea01161057",
+    "batteries": "bf597c77bf9b8e66720d724928207f5911533113",
+    "Cli": "f7d0ca7c926cdde0562af20394dd25d028b839a5"
+  },
+  "cumulative_checkpoint_theorems": 119,
+  "new_pl_kernel_theorems": 5,
+  "source_audited_declarations": 66,
+  "fresh_native_lean_replay": "PASS",
+  "axiom_audit": "PASS",
+  "axioms": {
+    "ConvergenceIntrinsicLink.bridge_two_classes": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIntrinsicLink.boundary_link_cut": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIntrinsicLink.interior_link_cut": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.incidentTriangles": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.common_radial_unique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.radial_edge_bijection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.cutGraph": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.deletedAdjacencies": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.cut_graph_exact": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.interior_lineGraph_degree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceIncidence.boundary_lineGraph_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.Face": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.Corner": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.cornerGraph": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.markedAdj": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.cutGraph": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.CutVertices": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.cutVertexSet": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.cutVertexOf": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.shared_radial_unique": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.cut_graph_adj": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.uncut_corner_identification": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.edgeSet": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.Edge": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.edgeFaces": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.edgeFiber": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.edgeFiberFinite": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.CutEdges": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.two_count_of_cover": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.connected_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.LocalCutCase": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.global_vertex_fiber": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.sigma_marked_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.global_vertex_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.global_edge_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.global_cut_euler": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceGlobalCut.global_cut_euler_arcs": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.cycle_delete_tree": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.marked_separated": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.marked_corner_separated": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedTriangle": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedTriangles": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.lifted_triangle_projection": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.lifted_triangle_injective": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.lifted_triangle_card": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.every_cut_vertex_used": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.edgeEnds_exists": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.edgeEnds": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.edgeEnds_spec": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.ends_mem": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedEdge": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedEdge_eq_pair": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedEdge_project": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedEdge_eq_iff": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.liftedEdge_mem": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.edgeFiber_equiv_range": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.realized_edges_equiv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergenceRealization.realized_euler": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.SupportedFace": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.supportLift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.glueStep": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.glueStep_lift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.glueChain_lift": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.support_kernel": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.glueChain_quot": [
+      "Quot.sound",
+      "propext"
+    ],
+    "ConvergencePLKernel.support_quotient_equiv": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "source_sha256": "d8dee795b59a3de8afdefa51475ff3ef2adfbb642a3b5f166c4a9cd2b40c73b8",
+  "actual_edge_realization": "LEAN_VERIFIED_UNDER_LOCAL_CONDITIONS",
+  "realized_euler_count": "LEAN_VERIFIED_UNDER_LOCAL_CONDITIONS",
+  "geometric_support_gluing_kernel": "LEAN_VERIFIED_UNDER_LOCAL_CONDITIONS",
+  "support_quotient_equivalence": "LEAN_VERIFIED_UNDER_LOCAL_CONDITIONS",
+  "barycentric_topological_realization": "OPEN_IN_LEAN",
+  "pl_homeomorphism": "OPEN_IN_LEAN",
+  "marked_handlebody_reconstruction": "OPEN_IN_LEAN",
+  "fully_saturated_exclusion": "OPEN",
+  "universal_geometric_descent": "OPEN",
+  "global_poincare": "OPEN",
+  "independent_external_review": "NOT_RUN",
+  "novelty_review": "OPEN",
+  "integrated_repository_build": "NOT_RUN"
+}
