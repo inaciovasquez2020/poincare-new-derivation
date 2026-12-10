@@ -827,6 +827,71 @@ theorem FanChordTransition.same_location_same_transverse_same_chord
 
   exact ⟨hz0eq, hz1eq⟩
 
+/-! A relational edge-progress step.  The relation deliberately records the
+ordered successor endpoints, rather than choosing a successor transition. -/
+
+/-- One high-fan step advances to the ordered chord endpoints and strictly
+changes the supported central edge. -/
+def HighFanStep {K : Triangulation}
+    (q r : HighFanState K) : Prop :=
+  r.v = q.transition.z0 ∧
+  r.x = q.transition.z1 ∧
+  r.edgeState ≠ q.edgeState
+
+/-- Equal retained locations permit splicing a relational high-fan step.
+The ordered chord-endpoint theorem transfers the successor vertices, while
+the canonical edge-state identity transfers strict edge progress. -/
+theorem highFanStep_splice_of_same_location
+    {K : Triangulation}
+    (hcore : ClosedTriangulationCore K)
+    (q r s : HighFanState K)
+    (hqr : q.location = r.location)
+    (hrs : HighFanStep r s) :
+    HighFanStep q s := by
+  cases q with
+  | mk qv qx qvs qxs qne qt =>
+    cases r with
+    | mk rv rx rvs rxs rne rt =>
+      have hparts :=
+        (HighFanState.location_eq_iff
+          ({ v := qv, x := qx, v_supported := qvs,
+             x_supported := qxs, endpoints_ne := qne,
+             transition := qt } : HighFanState K)
+          ({ v := rv, x := rx, v_supported := rvs,
+             x_supported := rxs, endpoints_ne := rne,
+             transition := rt } : HighFanState K)).1 hqr
+      rcases hparts with ⟨hv, hx, hσ, hρ⟩
+      cases hv
+      cases hx
+      have htrans :
+          qt.transverse = rt.transverse :=
+        FanChordTransition.same_location_transverse_eq
+          hcore qt rt hσ hρ
+      rcases
+          FanChordTransition.same_location_same_transverse_same_chord
+            qt rt hcore hσ hρ htrans with
+        ⟨hz0, hz1⟩
+      rcases hrs with ⟨hs0, hs1, hprogress⟩
+      have hedge :
+          ({ v := qv, x := qx, v_supported := qvs,
+             x_supported := qxs, endpoints_ne := qne,
+             transition := qt } : HighFanState K).edgeState =
+          ({ v := qv, x := qx, v_supported := rvs,
+             x_supported := rxs, endpoints_ne := rne,
+             transition := rt } : HighFanState K).edgeState := by
+        unfold HighFanState.edgeState supportedEdgeStateOfDistinct
+        dsimp
+      refine ⟨?_, ?_, ?_⟩
+      · calc
+          s.v = rt.z0 := hs0
+          _ = qt.z0 := hz0.symm
+      · calc
+          s.x = rt.z1 := hs1
+          _ = qt.z1 := hz1.symm
+      · intro hsq
+        apply hprogress
+        exact hsq.trans hedge
+
 /-- A repeated retained local location forces the same next central edge.
 The transverse carrier is unique at the repeated location, and the retained
 chord endpoints are therefore identical; hence the successor edge states
@@ -955,4 +1020,43 @@ theorem repeated_highFan_location_next_edgeState_eq
         · apply Subtype.ext
           exact congrArg Prod.snd hab
       exact hedge_ext _ _ hkey
+
+/-- Removing the segment between two equal retained locations preserves the
+relational high-fan trajectory and strict edge progress.  This is a genuine
+cycle-shortening step: it does not identify the successor transition witnesses
+and does not assume deterministic continuation.  By itself it does not rule
+out the shortened trajectory's later recurrence. -/
+theorem splice_highFanSequence_of_repeated_location
+    {K : Triangulation}
+    (hcore : ClosedTriangulationCore K)
+    (states : Nat → HighFanState K)
+    {i j : Nat}
+    (hij : i < j)
+    (hloc : (states i).location = (states j).location)
+    (hstep : ∀ n, HighFanStep (states n) (states (n + 1))) :
+    let shortened : Nat → HighFanState K :=
+      fun n => if n ≤ i then states n else states (n + (j - i))
+    (∀ n, HighFanStep (shortened n) (shortened (n + 1))) := by
+  dsimp
+  intro n
+  by_cases hni : n < i
+  · have hnext : n + 1 ≤ i := by omega
+    simp [hni.le, hnext]
+    exact hstep n
+  · by_cases hni' : n = i
+    · subst n
+      have hsplice :
+          HighFanStep (states i) (states (j + 1)) :=
+        highFanStep_splice_of_same_location
+          hcore (states i) (states j) (states (j + 1))
+          hloc (hstep j)
+      simpa [show ¬ i + 1 ≤ i by omega,
+        show i + 1 + (j - i) = j + 1 by omega] using hsplice
+    · have hgt : i < n := by omega
+      have hnextgt : i < n + 1 := by omega
+      have hshift :
+          n + (j - i) + 1 = (n + 1) + (j - i) := by omega
+      simpa [show ¬ n ≤ i by omega,
+        show ¬ n + 1 ≤ i by omega, hshift] using hstep (n + (j - i))
+
 end Poincare
