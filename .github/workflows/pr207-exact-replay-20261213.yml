@@ -1,0 +1,167 @@
+name: PR207 exact pinned stabilization replay
+on:
+  push:
+    branches: [verify/pr207-20261213]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: c7f317a7211751631b08b6432fe774a4339d36c4
+      CERT_SHA: 5280bc1ce65a0830fea7168c8602f6e97e9e3775
+      PYTHONHASHSEED: "0"
+      PYTHONOPTIMIZE: ""
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Preserve exact certificate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" HEAD)" = ".github/workflows/pr207-exact-replay-20261213.yml"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          git fetch --no-tags --depth=1 origin "$CERT_SHA"
+          mkdir -p "$RUNNER_TEMP/pr207-receipts"
+          python3 -u - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr207-receipts"
+          pr = os.environ["CERT_SHA"]
+          groups = {
+              "g2_stabilization_20261128": "ca8afd48005eb24fcce4bda87a6162eea58fb3a7",
+              "u16_delayed_insertion_2026-11-26": "72a0c35a99dfa9c9db12c7ebe36ea98c998c0693",
+          }
+          def blob(data):
+              return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+          count = 0
+          for name, expected in groups.items():
+              prefix = "docs/certificates/" + name + "/"
+              dest = out / name
+              dest.mkdir()
+              def read(filename):
+                  return subprocess.check_output(["git", "show", pr + ":" + prefix + filename])
+              manifest = read("SHA256SUMS")
+              assert blob(manifest) == expected, name
+              (dest / "SHA256SUMS").write_bytes(manifest)
+              count += 1
+              for line in manifest.decode().splitlines():
+                  digest, filename = line.split(maxsplit=1)
+                  assert Path(filename).name == filename
+                  data = read(filename)
+                  assert hashlib.sha256(data).hexdigest() == digest, filename
+                  (dest / filename).write_bytes(data)
+                  count += 1
+              if name == "g2_stabilization_20261128":
+                  data = read("README.md")
+                  assert blob(data) == "e6ad419d3c5b72a5631ec35190c511c9bdf24da1"
+                  (dest / "README.md").write_bytes(data)
+                  count += 1
+          assert count == 16
+          (out / "inputs.json").write_text(json.dumps({"base": os.environ["BASE_SHA"], "certificate": pr, "runner_head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "files": count}, indent=2) + "\n")
+          print("CERTIFICATE_INTEGRITY := PASS 16/16")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Replay 62 declarations and finite witnesses
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json, os, re, signal, subprocess, resource, sys
+          from pathlib import Path
+          assert sys.flags.optimize == 0
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr207-receipts"
+          d = out / "u16_delayed_insertion_2026-11-26"
+          g = out / "g2_stabilization_20261128"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          def run(cmd, log, timeout=600, bounded_memory=False):
+              def guard():
+                  resource.setrlimit(resource.RLIMIT_AS, (5*1024**3, 5*1024**3))
+              with log.open("wb") as f:
+                  p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, preexec_fn=guard if bounded_memory else None)
+                  try:
+                      rc = p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid, signal.SIGKILL)
+                      p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: " + str(cmd))
+              if rc:
+                  print(log.read_text(errors="replace")[-10000:])
+                  raise SystemExit("FAILED_OR_INCOMPLETE: " + str(cmd))
+          run(["lake", "env", "lean", "--version"], out / "toolchain.txt")
+          manifest = json.loads(Path("lake-manifest.json").read_text())
+          archived = json.loads((d / "lake-manifest.json").read_text())
+          def pins(m):
+              return {p["name"]: p["rev"] for p in m["packages"] if p.get("type") == "git"}
+          assert pins(manifest) == pins(archived)
+          assert Path("lean-toolchain").read_text().strip() == (d / "lean-toolchain").read_text().strip()
+          dependencies = {}
+          for name, rev in pins(manifest).items():
+              p = Path(".lake/packages") / name
+              actual = subprocess.check_output(["git", "-C", str(p), "rev-parse", "HEAD"], text=True).strip()
+              assert actual == rev, (name, actual, rev)
+              assert not subprocess.check_output(["git", "-C", str(p), "status", "--porcelain", "--untracked-files=no"])
+              dependencies[name] = actual
+          assert dependencies["mathlib"] == "05c4d64fa23b17a64c9ad4c53778102319544ac6"
+          (out / "dependencies.json").write_text(json.dumps(dependencies, indent=2) + "\n")
+          print("DEPENDENCY_PINS := PASS", len(dependencies))
+          src = d / "DelayedInsertionNormalization.lean"
+          source = src.read_text()
+          names = re.findall(r"^#print axioms (\S+)", source, re.M)
+          assert len(names) == len(set(names)) == 62
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b", source, re.M)
+          for module in re.findall(r"^import (Poincare\.\S+)", source, re.M):
+              run(["lake", "build", module], out / (module + ".build.log"))
+          fresh = out / "DelayedInsertionNormalization.fresh.log"
+          run(["lake", "env", "lean", str(src)], fresh)
+          def audit(report):
+              actual = {}
+              pattern = r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              for m in re.finditer(pattern, report, re.M):
+                  name = m.group(1)
+                  assert name not in actual
+                  axioms = {x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  assert axioms <= allowed, (name, axioms)
+                  actual[name] = sorted(axioms)
+              assert set(actual) == set(names)
+              return actual
+          assert audit(fresh.read_text()) == audit((d / "LEAN.log").read_text())
+          assert not re.search(r"\bwarning:", fresh.read_text())
+          print("LEAN_AXIOMS := PASS 62/62")
+          for stem in ["g2_u16_complete_shelling", "g2_lutz_fixed"]:
+              for suffix in ["first", "second"]:
+                  result = out / (stem + "." + suffix + ".txt")
+                  run(["python3", "-B", str(g / (stem + "_certificate.py"))], result, timeout=240, bounded_memory=True)
+                  assert result.read_bytes() == (g / (stem + "_receipt.txt")).read_bytes(), stem
+              print(stem + " := PASS_DOUBLE_REPLAY")
+          def normalized(data):
+              for search in data["searches"]:
+                  elapsed = search.pop("elapsed_seconds")
+                  assert isinstance(elapsed, (int, float)) and elapsed >= 0
+              return data
+          expected = normalized(json.loads((d / "COMPUTATION.json").read_text()))
+          for suffix in ["first", "second"]:
+              result = out / ("u16-bounded." + suffix + ".json")
+              run(["python3", "-B", str(d / "u16_final.py"), str(result)], out / ("u16-bounded." + suffix + ".log"), timeout=600, bounded_memory=True)
+              assert normalized(json.loads(result.read_text())) == expected
+          print("U16_BOUNDED_SEARCH := PASS_DOUBLE_REPLAY")
+          subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
+          result = {"status": "PASS", "lean_axioms": 62, "finite_shelling": "PASS", "bounded_search": "PASS", "defect_cap": 368, "global_poincare": "OPEN"}
+          (out / "RESULT.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("PR207_REMOTE_GATES := PASS")
+          PY
+      - name: Preserve replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr207-exact-replay-receipts
+          path: ${{ runner.temp }}/pr207-receipts
+          if-no-files-found: error
