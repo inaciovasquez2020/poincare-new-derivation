@@ -1,0 +1,158 @@
+name: PR212 exact pinned certificate replay
+on:
+  push:
+    branches: [verify/pr212-20261213]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: 686e301c520bb5498d47667bc197f5e51b2f0492
+      CERT_SHA: 8750990cb45cb6f4347dfdfca84e61a7399a7136
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Preserve and verify exact certificate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" HEAD)" = ".github/workflows/pr212-exact-replay-20261213.yml"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          git fetch --no-tags --depth=1 origin "$CERT_SHA"
+          mkdir -p "$RUNNER_TEMP/pr212-receipts"
+          python3 - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr212-receipts"
+          pr = os.environ["CERT_SHA"]
+          groups = {
+              "descent-arithmetic": "6c1ac2600f700cd046e6e9faf978266ee40da5b2",
+              "geometric-foundation": "8999a5ed7edbf4be15bc3fbb30ae78c9beabce3d",
+              "stabilized-sequence": "02a0e62d6452a32d1e47a4c0f6013fb64729f811",
+              "structural-descent-reductions": "f1a8acfa88f8147d19373e135d3b53ce4327e41f",
+              "u16-strict-descent": "f24e34d0b2f704c26673de49bf65eb6b413c74c4",
+          }
+          count = 0
+          for group, expected in groups.items():
+              name = group + "-20261129"
+              prefix = "docs/certificates/" + name + "/"
+              dest = out / name
+              dest.mkdir()
+              def read(name):
+                  return subprocess.check_output(["git", "show", pr + ":" + prefix + name])
+              manifest = read("SHA256SUMS")
+              blob = hashlib.sha1(f"blob {len(manifest)}\0".encode() + manifest).hexdigest()
+              assert blob == expected, group
+              (dest / "SHA256SUMS").write_bytes(manifest)
+              count += 1
+              for line in manifest.decode().splitlines():
+                  digest, filename = line.split(maxsplit=1)
+                  assert Path(filename).name == filename
+                  data = read(filename)
+                  assert hashlib.sha256(data).hexdigest() == digest, filename
+                  (dest / filename).write_bytes(data)
+                  count += 1
+          assert count == 23
+          (out / "inputs.json").write_text(json.dumps({
+              "base": os.environ["BASE_SHA"], "certificate": pr,
+              "runner_head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
+              "files": count}, indent=2) + "\n")
+          print("CERTIFICATE_INTEGRITY := PASS 23/23")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Replay all pinned declarations and finite certificates
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json, os, re, signal, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr212-receipts"
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          def run(cmd, log, timeout=600):
+              with log.open("wb") as f:
+                  p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+                  try:
+                      rc = p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid, signal.SIGKILL)
+                      p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: " + str(cmd))
+              if rc:
+                  print(log.read_text(errors="replace")[-10000:])
+                  raise SystemExit("FAILED: " + str(cmd))
+          run(["lake", "env", "lean", "--version"], out / "toolchain.txt")
+          manifest = json.loads(Path("lake-manifest.json").read_text())
+          dependencies = {}
+          for package in manifest["packages"]:
+              if package.get("type") != "git":
+                  continue
+              p = Path(".lake/packages") / package["name"]
+              actual = subprocess.check_output(["git", "-C", str(p), "rev-parse", "HEAD"], text=True).strip()
+              assert actual == package["rev"], (package["name"], actual, package["rev"])
+              assert not subprocess.check_output(["git", "-C", str(p), "status", "--porcelain", "--untracked-files=no"])
+              dependencies[package["name"]] = actual
+          assert dependencies["mathlib"] == "05c4d64fa23b17a64c9ad4c53778102319544ac6"
+          (out / "dependencies.json").write_text(json.dumps(dependencies, indent=2) + "\n")
+          print("DEPENDENCY_PINS := PASS", len(dependencies))
+          sources = [
+              ("descent-arithmetic", "DescentArithmetic", 26),
+              ("geometric-foundation", "GeometricFoundation", 7),
+              ("stabilized-sequence", "StabilizedSequenceFoundation", 6),
+          ]
+          total = 0
+          for group, name, expected_count in sources:
+              d = out / (group + "-20261129")
+              src = d / (name + ".lean")
+              for module in re.findall(r"^import (Poincare\.\S+)", src.read_text(), re.M):
+                  run(["lake", "build", module], out / (module + ".build.log"))
+              log = out / (name + ".fresh.log")
+              run(["lake", "env", "lean", str(src)], log)
+              actual = {}
+              pattern = r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              for m in re.finditer(pattern, log.read_text(), re.M):
+                  theorem = m.group(1)
+                  assert theorem not in actual
+                  axioms = {x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  assert axioms <= allowed, (theorem, axioms)
+                  actual[theorem] = sorted(axioms)
+              expected = json.loads((d / "VERIFICATION.json").read_text())["declarations"]
+              assert len(actual) == expected_count
+              assert actual == {k: sorted(v) for k, v in expected.items()}
+              total += len(actual)
+              print(name, "LEAN_AND_AXIOMS_PASS", len(actual))
+          assert total == 39
+          d = out / "u16-strict-descent-20261129"
+          a, b = out / "u16-replay.json", out / "u16-replay.second.json"
+          run(["python3", str(d / "verify.py")], a, timeout=240)
+          run(["python3", str(d / "verify.py")], b, timeout=240)
+          assert a.read_bytes() == b.read_bytes()
+          assert json.loads(a.read_text()) == json.loads((d / "VERIFICATION.json").read_text())
+          d = out / "structural-descent-reductions-20261129"
+          log = out / "structural-replay.log"
+          run(["python3", str(d / "audit.py")], log, timeout=240)
+          assert log.read_bytes() == (d / "verification.log").read_bytes()
+          subprocess.run(["git", "diff", "--exit-code", "HEAD", "--"], check=True)
+          result = {"status": "PASS", "lean_axioms": total, "u16": "PASS", "structural": "PASS", "global_poincare": "OPEN"}
+          (out / "RESULT.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("LEAN_AXIOMS := PASS 39/39")
+          print("U16_EXACT_REPLAY := PASS")
+          print("STRUCTURAL_REPLAY := PASS")
+          print("PR212_REMOTE_GATES := PASS")
+          PY
+      - name: Preserve replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr212-exact-replay-receipts
+          path: ${{ runner.temp }}/pr212-receipts
+          if-no-files-found: error
