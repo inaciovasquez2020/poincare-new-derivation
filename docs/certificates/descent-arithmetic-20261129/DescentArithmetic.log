@@ -1,0 +1,32 @@
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/poincare-full-lean.z9Cbwdhf/DescentArithmetic.lean:144:5: warning: unused variable `hp`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+/var/folders/g7/t7cdygm521zfn6t572ncddgw0000gn/T/poincare-full-lean.z9Cbwdhf/DescentArithmetic.lean:145:5: warning: unused variable `hq`
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+'Poincare.DescentArithmetic.potential_edge_identity' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.move14_cost' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.move23_cost' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.move32_cost' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.move41_cost' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.exact_move_accounting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.single_insertion_deficit' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.single_insertion_profit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.multiple_insertion_deficit' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.multiple_insertion_profit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.vertex_removal_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.neutral_edge_replacement' depends on axioms: [propext]
+'Poincare.DescentArithmetic.contraction_exact_cost' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.contraction_exact_move_count' depends on axioms: [propext]
+'Poincare.DescentArithmetic.contraction_strict_descent' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.affordable_preparation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.first_edge_incidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.escape_move_cost' depends on axioms: [propext]
+'Poincare.DescentArithmetic.neighborly_presentation_count' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.potential_nonnegative' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.potential_zero_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.strict_descent_wellFounded' does not depend on any axioms
+'Poincare.DescentArithmetic.bounded_descent' depends on axioms: [propext, Quot.sound]
+'Poincare.DescentArithmetic.u16_potential_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.u16_edge_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.DescentArithmetic.u16_deficit_certificate' depends on axioms: [propext]

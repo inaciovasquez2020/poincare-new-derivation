@@ -1,0 +1,113 @@
+{
+  "axiom_audit": "PASS",
+  "compilation": "PASS",
+  "declarations": {
+    "Poincare.DescentArithmetic.affordable_preparation": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.bounded_descent": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.contraction_exact_cost": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.contraction_exact_move_count": [
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.contraction_strict_descent": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.escape_move_cost": [
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.exact_move_accounting": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.first_edge_incidence": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.move14_cost": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.move23_cost": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.move32_cost": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.move41_cost": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.multiple_insertion_deficit": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.multiple_insertion_profit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.neighborly_presentation_count": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.neutral_edge_replacement": [
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.potential_edge_identity": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.potential_nonnegative": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.potential_zero_count": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.single_insertion_deficit": [
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.single_insertion_profit": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.strict_descent_wellFounded": [],
+    "Poincare.DescentArithmetic.u16_deficit_certificate": [
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.u16_edge_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.u16_potential_certificate": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.DescentArithmetic.vertex_removal_budget": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "expected_declarations": 26
+}

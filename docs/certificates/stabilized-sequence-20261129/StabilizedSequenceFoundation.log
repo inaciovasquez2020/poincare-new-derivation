@@ -1,0 +1,6 @@
+'Poincare.StabilizedSequence.preserves_closedCore' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.StabilizedSequence.trans' depends on axioms: [propext, Quot.sound]
+'Poincare.StabilizedSequence.of_move23_move32_sequence' depends on axioms: [propext, Quot.sound]
+'Poincare.StabilizedSequence.preserves_carrier' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.StabilizedSequence.strict_descent_certificate' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.StabilizedSequence.prepared_descent' depends on axioms: [propext, Classical.choice, Quot.sound]

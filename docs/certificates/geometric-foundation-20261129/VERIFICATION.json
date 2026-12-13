@@ -1,0 +1,46 @@
+{
+  "repository_head": "ffbd449d21530c1bef49c7b8cfac1cd89b3a2bd5",
+  "source_sha256": "40e50a3b1dec9b303b432fdb10a39d7aea5e42cf9ffdd6375a1814ec85c8c1b7",
+  "compilation": "PASS",
+  "axiom_audit": "PASS",
+  "declarations": {
+    "Poincare.ClosedTriangulationCore.exists_five_tet_global_classification_of_overlapConnected": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.exists_move41Site_legalIn_or_globalFiveTetCluster_of_vertexDegree_eq_four": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.exists_topology_preserving_PhiSupport_descent_of_degree_four": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.vertexDegree_ge_four_of_mem_vertexSupport": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.exists_vertexLinkStar_coveringCycle_of_topologicalThreeManifold": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.move23Site_simpleBistellarData": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "Poincare.ClosedTriangulationCore.move41Site_center_vertexDegree_eq_four": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ]
+  },
+  "production_integration": "NOT_RUN",
+  "universal_affordability": "OPEN",
+  "global_poincare_independent": "OPEN"
+}
