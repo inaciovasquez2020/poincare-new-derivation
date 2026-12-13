@@ -1,0 +1,172 @@
+name: PR209 exact pinned reentry integration
+on:
+  push:
+    branches: [verify/pr209-20261213]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: 5ccf48670bcc7676275ed0e1ea1aac6c93a158e5
+      CERT_SHA: 2c56cc8e3321fabe943215cfdc8f2dbc1585524b
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Construct exact candidate overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" HEAD)" = ".github/workflows/pr209-exact-replay-20261213.yml"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          git fetch --no-tags --depth=1 origin "$CERT_SHA"
+          mkdir -p "$RUNNER_TEMP/pr209-receipts"
+          python3 -u - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr209-receipts"
+          pr = os.environ["CERT_SHA"]
+          manifest = json.loads(r'''{"docs/certificates/G2ConeComplexVerified-2afb688b.txt":[null,"43e3b4d3584eceeea3045d82e03ce25376effc89"],"docs/certificates/fan-only-recurrence-20261120/AXIOMS.log":[null,"dda5e44139784fe7a76a5b1e8d3ac62b969aef31"],"docs/certificates/fan-only-recurrence-20261120/BUILD.log":[null,"7024a5016879e286491c2f9d6a63ffdaaaec2e54"],"docs/certificates/fan-only-recurrence-20261120/SHA256.txt":[null,"f0a134300200552709419d3c90393d657062fdbe"],"docs/certificates/fan-only-recurrence-20261120/VERIFICATION.md":[null,"eedad7151f54c3fdf419596e17c2e2c75d6e29f2"],"docs/certificates/high_fan_2026-11-22/CHECKPOINT.md":[null,"afd4c7dc2879b8c01e2711acee157ae95fe5694a"],"docs/research/TKSV_CONDITIONAL_POINCARE_EQUIVALENCE_2026-11-22.md":[null,"de72340aa677a860cc864c89530137867628394f"],"lean/Poincare/GlobalFanChordEdgeProgress.lean":["dbb347219bb9702812d08f2ec262f6f969e5efca","3ffa8bf025211f624ac0a320f9f28564d7b8da56"],"lean/Poincare/GlobalFanOnlyFailClosedRecurrence.lean":[null,"3a1093f05032d320a77124f38162f9e3d1e6c9af"],"lean/Poincare/GlobalMove32ReentryFirstNonzeroNoHigh.lean":["9150bc74621894f6b94f5a88e572c82e636aa2e6","0be3f412c2ee765006162ebf9b34e09d574f6d9e"],"lean/Poincare/GlobalMove32ReentryFirstNonzeroReducedFailClosed.lean":["4b7842d242722e76cc8dbf4112403320f0a47f1f","e6367906cfc4c546b9516d61ae251842b7db2213"],"lean/Poincare/HighFanCommonCofaceFilling.lean":[null,"c940df50b238cdd28459ef539d329d85e0f7f0aa"],"lean/Poincare/HighFanStepEndpointDisjoint.lean":[null,"0a796baca2113f51ebd2ca324626dfb478be68f1"],"lean/Poincare/PR199G2VerifiedConeComplex.lean":[null,"ef91ca5df95415f4d617bd64a7aa31afed626aad"],"research/candidates/G2AllFourExactIntersections.lean":[null,"c0b58690ded9cab0b865f110b96fb1a0c0800e94"],"research/candidates/G2CyclicGluingBoundaryAudit.lean":[null,"bf08d1991f5e07f4f6fc228b857c544bba080f37"]}''')
+          def blob(data):
+              return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+          assert len(manifest) == 16
+          for name, (old, new) in manifest.items():
+              path = Path(name)
+              if old is None:
+                  assert not path.exists(), name
+              else:
+                  assert blob(path.read_bytes()) == old, name
+              data = subprocess.check_output(["git", "show", pr + ":" + name])
+              assert blob(data) == new, name
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(data)
+              print(name, "EXACT_BLOB_PASS")
+          (out / "inputs.json").write_text(json.dumps({"base": os.environ["BASE_SHA"], "certificate": pr, "runner_head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "files": manifest}, indent=2) + "\n")
+          print("CANDIDATE_OVERLAY := PASS 16/16")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Explicit production and isolated candidate kernel audits
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib, json, os, re, signal, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr209-receipts"
+          manifest = json.loads((out / "inputs.json").read_text())["files"]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          def run(cmd, log, timeout=600):
+              with log.open("wb") as f:
+                  p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+                  try:
+                      rc = p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid, signal.SIGKILL)
+                      p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: " + str(cmd))
+              if rc:
+                  print(log.read_text(errors="replace")[-10000:])
+                  raise SystemExit("FAILED: " + str(cmd))
+          run(["lake", "env", "lean", "--version"], out / "toolchain.txt")
+          deps = {}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              if p.get("type") != "git":
+                  continue
+              d = Path(".lake/packages") / p["name"]
+              rev = subprocess.check_output(["git", "-C", str(d), "rev-parse", "HEAD"], text=True).strip()
+              assert rev == p["rev"], p["name"]
+              assert not subprocess.check_output(["git", "-C", str(d), "status", "--porcelain", "--untracked-files=no"])
+              deps[p["name"]] = rev
+          assert deps["mathlib"] == "05c4d64fa23b17a64c9ad4c53778102319544ac6"
+          (out / "dependencies.json").write_text(json.dumps(deps, indent=2) + "\n")
+          print("DEPENDENCY_PINS := PASS", len(deps))
+          def audit(log, expected):
+              actual = {}
+              pattern = r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              for m in re.finditer(pattern, log.read_text(), re.M):
+                  name = m.group(1)
+                  axioms = {x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  assert axioms <= allowed, (name, axioms)
+                  if name in actual:
+                      assert actual[name] == sorted(axioms), name
+                  actual[name] = sorted(axioms)
+              assert set(actual) == set(expected), (sorted(set(expected)-set(actual)), sorted(set(actual)-set(expected)))
+              return actual
+          production = {
+              "GlobalFanChordEdgeProgress": 12,
+              "GlobalFanOnlyFailClosedRecurrence": 3,
+              "GlobalMove32ReentryFirstNonzeroNoHigh": 1,
+              "GlobalMove32ReentryFirstNonzeroReducedFailClosed": 1,
+              "HighFanCommonCofaceFilling": 14,
+              "HighFanStepEndpointDisjoint": 1,
+          }
+          audits = {}
+          for name, count in production.items():
+              source = Path("lean/Poincare/" + name + ".lean").read_text()
+              assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b", source, re.M)
+              names = ["Poincare." + n for n in re.findall(r"^(?:(?:protected|private|noncomputable)\s+)*(?:theorem|lemma)\s+(\S+)", source, re.M)]
+              assert len(names) == len(set(names)) == count
+              run(["lake", "build", "Poincare." + name], out / (name + ".build.log"))
+              src = out / (name + "Audit.lean")
+              src.write_text("import Poincare." + name + "\n" + "".join("#print axioms " + n + "\n" for n in names))
+              log = out / (name + ".axioms.log")
+              run(["lake", "env", "lean", str(src)], log)
+              audits[name] = audit(log, names)
+              print(name, "LEAN_AND_AXIOMS_PASS", count)
+          # Verify the cone module as a production build, then each geometry
+          # archive separately: they deliberately have overlapping namespaces.
+          cone = "lean/Poincare/PR199G2VerifiedConeComplex.lean"
+          run(["lake", "build", "Poincare.PR199G2VerifiedConeComplex"], out / "PR199G2VerifiedConeComplex.build.log")
+          isolated = {
+              cone: 33,
+              "research/candidates/G2AllFourExactIntersections.lean": 38,
+              "research/candidates/G2CyclicGluingBoundaryAudit.lean": 40,
+          }
+          historical_hashes = {
+              cone: "dcd8e31aff0838f80db7c3f125744926f5f8ce334b8dd5ec44fbae7d9e8013af",
+              "research/candidates/G2AllFourExactIntersections.lean": "47f777fc65f34467e6ff46ae0c9863d939f1532559c95572129f600e3f1f43aa",
+              "research/candidates/G2CyclicGluingBoundaryAudit.lean": "111c6fd942252e380e91376a0e555886813c689b2abf00d850a8539a112eace4",
+          }
+          for name, count in isolated.items():
+              p = Path(name)
+              assert hashlib.sha256(p.read_bytes()).hexdigest() == historical_hashes[name], name
+              source = p.read_text()
+              assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b", source, re.M)
+              names = {n if n.startswith("Poincare.") else "Poincare.PR199G2." + n for n in re.findall(r"^#print axioms (\S+)", source, re.M)}
+              assert len(names) == count, (name, len(names))
+              log = out / (p.stem + ".axioms.log")
+              run(["lake", "env", "lean", name], log)
+              audits[p.stem] = audit(log, names)
+              print(p.stem, "LEAN_AND_AXIOMS_PASS", count)
+          assert sum(map(len, audits.values())) == 143
+          (out / "axioms.json").write_text(json.dumps(audits, indent=2) + "\n")
+          run(["lake", "build", "Poincare"], out / "integrated-root.build.log", timeout=900)
+          # Check that build did not mutate any tracked mathematical source,
+          # including the exact overlay, or introduce extra candidate files.
+          changed = set(subprocess.check_output(["git", "diff", "--name-only", "HEAD"], text=True).splitlines())
+          untracked = set(subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], text=True).splitlines())
+          assert changed | untracked == set(manifest), (changed | untracked) ^ set(manifest)
+          for name, (_, new) in manifest.items():
+              data = Path(name).read_bytes()
+              blob = hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+              assert blob == new, name
+          result = {"status": "PASS", "audit_entries": 143, "production_modules": 7, "isolated_geometry_candidates": 2, "historical_finite_tests": "NOT_RUN", "global_poincare": "OPEN", "geometric_disk_homeomorphism": "OPEN"}
+          (out / "RESULT.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("LEAN_AXIOM_AUDIT_ENTRIES := PASS 143/143")
+          print("PR209_REMOTE_GATES := PASS")
+          PY
+      - name: Preserve replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr209-exact-replay-receipts
+          path: ${{ runner.temp }}/pr209-receipts
+          if-no-files-found: error
