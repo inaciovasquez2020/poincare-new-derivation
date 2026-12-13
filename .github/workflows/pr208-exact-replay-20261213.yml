@@ -1,0 +1,187 @@
+name: PR208 exact pinned parity integration
+on:
+  push:
+    branches: [verify/pr208-20261213]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: 699839b6bd82917b7fd4e1821b86e94e283f590e
+      CERT_SHA: 90f02da334724cba10ba00acee58dc57632976f8
+      PYTHONHASHSEED: "0"
+      PYTHONOPTIMIZE: ""
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Construct exact candidate overlay
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" HEAD)" = ".github/workflows/pr208-exact-replay-20261213.yml"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          git fetch --no-tags --depth=1 origin "$CERT_SHA"
+          mkdir -p "$RUNNER_TEMP/pr208-receipts"
+          python3 -u - <<'PY'
+          import hashlib, json, os, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr208-receipts"
+          pr = os.environ["CERT_SHA"]
+          manifest = json.loads(r'''{"docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean":[null,"ce0449eed288f8c73c26585a6ddf37b2840dc198"],"docs/certificates/g2_parity_bridge_20261127/G2LocalPotentialGluingCandidate.lean":[null,"98a5676ed64f292d95a5234f8db4211d14965238"],"docs/certificates/g2_parity_bridge_20261127/G2SegmentPartitionBridge.lean":[null,"9218327cf04ca06415470b1c38b8723123e12d65"],"docs/certificates/g2_parity_bridge_20261127/G2_local_potential_gluing.md":[null,"2dd663f917375a369ebd5db7981b765539c41c77"],"docs/certificates/g2_parity_bridge_20261127/G2_localization_exact_sequence.md":[null,"71b0ab3a16070c2ad92ddfc5c583e83e87b8c201"],"docs/certificates/g2_parity_bridge_20261127/G2_obstruction_isomorphism.md":[null,"defe3268f61869a58fd2733a1d631a8ce8fe1389"],"docs/certificates/g2_parity_bridge_20261127/G2_unified_cocycle_cancellation.md":[null,"dece04b2ba014e98d1524805e465c37494f25ee3"],"docs/certificates/g2_parity_bridge_20261127/README.md":[null,"433e759838b3b090167371b78ebeee08de5f90e2"],"docs/certificates/g2_parity_bridge_20261127/SHA256SUMS":[null,"e5aac83ca3e9363f0dc5a606b33d2d9a4c3a1e28"],"docs/certificates/g2_parity_bridge_20261127/VERIFICATION.json":[null,"b34c8795b186a82fc8547ee8ac4c97dac2300f36"],"docs/certificates/g2_parity_bridge_20261127/g2_local_potential_gluing_receipt.json":[null,"a1239a719bf25c9d0efdb3e5b98ff6e8f0210af7"],"docs/certificates/g2_parity_bridge_20261127/g2_localization_rank_receipt.json":[null,"81c96d006bd2bead744ae481a6c915a9aae6dc70"],"docs/certificates/g2_parity_bridge_20261127/g2_obstruction_isomorphism_original_receipt.json":[null,"c412a068434cf796753be3e740b7836547e610e6"],"docs/certificates/g2_parity_bridge_20261127/g2_obstruction_isomorphism_receipt.json":[null,"d25b9bdc044482449a723c906b11e296ce438424"],"docs/certificates/g2_parity_bridge_20261127/g2_partition_receipt.txt":[null,"9c7b65a360eded84f5bd537fb7086f39cb702f45"],"docs/certificates/g2_parity_bridge_20261127/g2_vertex_grid_receipt.json":[null,"14b42fc510e0edc0551396e6c2344a1324095d4f"],"docs/certificates/g2_parity_bridge_20261127/verify_g2_local_potential_gluing.py":[null,"a712bc8db3f841116772d3fc2e563a83d02ab964"],"docs/certificates/g2_parity_bridge_20261127/verify_g2_localization_rank.py":[null,"e86f2cac0eff921373d48d4434aa794ee2556c86"],"docs/certificates/g2_parity_bridge_20261127/verify_g2_obstruction_isomorphism.py":[null,"c17881ff77785b2a97798c5c74e27bf8b5017e21"],"docs/certificates/g2_parity_bridge_20261127/verify_g2_partition.py":[null,"7c1818c8db20f9dce5bbf6db67f0fefcbd1544fe"],"docs/certificates/g2_parity_bridge_20261127/verify_g2_vertex_grid.py":[null,"72f059d254cf59e82a08e6858f61c10123988ea5"],"docs/certificates/reentry_2026-11-15/CLASSIFICATION_FREE_H2_BRIDGE.md":[null,"a422495ae3190e8840091f3a5a97e2ec906990ce"],"docs/certificates/reentry_2026-11-15/DUAL_POTENTIAL_PR199_EXACT_HEAD_RECEIPT.md":[null,"8a42e75040358bc0c7cd21fbc5e11a909b2f0ab9"],"docs/certificates/reentry_2026-11-15/G2_ACTUAL_RANK_DEPENDENCY_AUDIT.md":[null,"c060558efa964b8db9afbf971682fd99cac44b46"],"docs/certificates/reentry_2026-11-15/G2_DIRECT_DUAL_CYCLE_RANK_BRIDGE.md":[null,"d6796501dd97470a7a03dd2e3505f63aab478e14"],"docs/certificates/reentry_2026-11-15/G2_H1_INJECTION_CONE_CORRECTION.md":[null,"fb79a6eb3c784f534147178fe15a057d333ad685"],"docs/certificates/reentry_2026-11-15/G2_RADIAL_CHAIN_DECOMPOSITION.md":[null,"3247d38385593c518e352792db5c356b170ae603"],"docs/certificates/reentry_2026-11-15/G2_RELATIVE_EDGE_LOOP_GRID_BOUNDARY.md":[null,"f8ed0a48f21803ca0a9e03ec875a537e3364e826"],"docs/certificates/reentry_2026-11-15/JIID_DUAL_PATH_FORMALIZATION_STATUS.md":[null,"869411f09e10941edbcf1baf598717485deafb2e"],"docs/certificates/reentry_2026-11-15/NONSIMPLYCONNECTED_WITNESS.md":[null,"bdabf22e65123944d0cebfd632c22de4a79c4128"],"docs/certificates/reentry_2026-11-15/PARITY_FACE_CHART_QUOTIENT_ASSEMBLY.md":[null,"6802bb451fe877b611861e282ed5b642eea1ce79"],"docs/certificates/reentry_2026-11-15/nonsimplyconnected_witness_compact.json":[null,"21b4a2bc8e95043a57b8a0061b77d0a6631e5fce"],"docs/certificates/reentry_2026-11-15/poincare_reentry_adversarial_receipt.json":[null,"d6c4825631dce592fb4e1eaf3181cfa361568ae7"],"docs/certificates/reentry_2026-11-15/poincare_reentry_dual_path_receipt.json":[null,"3d592a52b476f62b1ad60ed3cb7a500f0fa8e559"],"lean/Poincare/DualPathNonboundaryParity.lean":[null,"80865fe58c1012d1516d5283f9fe620a188b6caa"],"lean/Poincare/DualPotentialReconstruction.lean":[null,"5df8b0313ff09e228fbc8e1371d9d0fe17eb9d62"],"lean/Poincare/G2ActiveBoundaryZero.lean":[null,"d85b2182a88fa2e6e4322f42404bab5fded50d7a"],"lean/Poincare/G2ActualActiveBoundaryZero.lean":[null,"b8be2cfc0390da9df466b6fc132696d3c307ffc9"],"lean/Poincare/G2ActualCarrierPerimeter.lean":[null,"4572160d2553f89f41ae56194df825aceb7bf234"],"lean/Poincare/G2ActualThreeConstantSides.lean":[null,"b64edfa0093117c17ee3c9112ef9455b3341c41d"],"lean/Poincare/G2CarrierGridCocyclePerimeter.lean":[null,"643b6be16686f6c924863d1b2172a3e16e05349b"],"lean/Poincare/G2GridFourCellCorner.lean":[null,"5d7982cc847b8a6c7c6c9c1836b670cbb32e426b"],"lean/Poincare/G2GridStokes.lean":[null,"e655f246df8601b3e39b87efb191d1a15ee26aab"],"lean/Poincare/G2IntermediateBoundaryLabels.lean":[null,"2b45f2f059dee82f0fac9d81559b864ab9ec7529"],"lean/Poincare/G2OrderedBoundaryWordParity.lean":[null,"59873cfc032019d5bbf8ceff0d37b5790689d02c"],"lean/Poincare/G2OrderedBreakpointAnchors.lean":[null,"c784d1aad7d1fac9dbe50cd9ce219b78a551a960"],"lean/Poincare/G2PrimalEdgeCoordinateSupport.lean":[null,"25b0e224ca487878c2ac38d4146d092f577d0e8b"],"lean/Poincare/G2PrimalEdgeSubdivisionParity.lean":[null,"dec71356a852de5dcfc8ecb51a3e46b480a4205b"],"lean/Poincare/GlobalMove32ReentryDyadicGridVertices.lean":["af5e0ace19f5b7387fa6afc99af24d1a312cc1ba","fb37c5f1199fc0e52d6fcd41aec77e287134952f"],"research/candidates/DualCellParityRelationsIsolated.lean":[null,"f281695d4351a63f490ebedf2d97825e5edb95af"],"research/candidates/DualPathNonboundaryParity.lean":[null,"bd73795b22de7d8ef15d3994f893d75d535442d0"],"research/candidates/DualPathParityInductionIsolated.lean":[null,"3a75d7350c853c286c115492e4a81b8f58a06de2"],"research/candidates/G2ActiveBoundaryZero.lean":[null,"d85b2182a88fa2e6e4322f42404bab5fded50d7a"],"research/candidates/G2ActualActiveBoundaryZero.lean":[null,"b8be2cfc0390da9df466b6fc132696d3c307ffc9"],"research/candidates/G2ActualBoundaryBreakpointAnchors.lean":[null,"2f358ff739908eb704807d458c06d0d966737b7e"],"research/candidates/G2ActualCarrierPerimeter.lean":[null,"4572160d2553f89f41ae56194df825aceb7bf234"],"research/candidates/G2ActualThreeConstantSides.lean":[null,"b64edfa0093117c17ee3c9112ef9455b3341c41d"],"research/candidates/G2CarrierGridCocyclePerimeter.lean":[null,"643b6be16686f6c924863d1b2172a3e16e05349b"],"research/candidates/G2CocyclePotentialCandidate.lean":[null,"8e6b60c09ed30a121551c1f82a5bcf72e3d9e7ae"],"research/candidates/G2EdgeCountAlignedGrid.lean":[null,"db517a09aec6010414887017ed072392aff17912"],"research/candidates/G2EdgeStarGluingCandidate.lean":[null,"99827b5ad31f79c7800f0a48d6d177342206c788"],"research/candidates/G2FaceCycleRestrictionCandidate.lean":[null,"42f9fec8ed899845ca0c3185436cd927e140911c"],"research/candidates/G2GlobalParityCandidate.lean":[null,"24419be0c1a581169a28d007091236bfc5790432"],"research/candidates/G2GridFourCellCorner.lean":[null,"5d7982cc847b8a6c7c6c9c1836b670cbb32e426b"],"research/candidates/G2HighFanReductionCandidate.lean":[null,"f8289dda74b53ab7be96515b7ffabde5e083b8c9"],"research/candidates/G2IntermediateBoundaryLabels.lean":[null,"2b45f2f059dee82f0fac9d81559b864ab9ec7529"],"research/candidates/G2LocalTetPotentialCandidate.lean":[null,"d410c8919a123294ced25656ae1b573f7e4f0eff"],"research/candidates/G2OrderedBoundaryWordParity.lean":[null,"59873cfc032019d5bbf8ceff0d37b5790689d02c"],"research/candidates/G2OrderedBreakpointAnchors.lean":[null,"c784d1aad7d1fac9dbe50cd9ce219b78a551a960"],"research/candidates/G2PiecewisePrimalLoopCancellation.lean":[null,"0972903e1225e8a91d94149c878dbc634f65f1aa"],"research/candidates/G2PrimalEdgeCoordinateSupport.lean":[null,"25b0e224ca487878c2ac38d4146d092f577d0e8b"],"research/candidates/G2PrimalEdgeSubdivisionParity.lean":[null,"dec71356a852de5dcfc8ecb51a3e46b480a4205b"],"research/candidates/G2PrimalEdgeSubdivisionParityIsolated.lean":[null,"6159afda546ac6f5a15da27cfa36597cd4052522"],"research/candidates/G2RectangularGridStokes.lean":[null,"e655f246df8601b3e39b87efb191d1a15ee26aab"],"research/candidates/G2ReentryIntegrationCandidate.lean":[null,"abc7c14e748926867c28eb3c8374dbc31aff3eed"],"research/candidates/G2SourceFaceIntegrationCandidate.lean":[null,"a6867beff9536e172a4f43a2df694b4800f12083"],"research/candidates/G2VertexLinkH1Candidate.lean":[null,"1babd94e98eaa502d0b315b6492c14a6f90070f7"],"research/candidates/G2VertexLinkWalkCandidate.lean":[null,"7c945d2aa3488b8e65eea0b33de6f5fe1ee15126"],"scripts/experiments/g2_barycentric_boundary4_rank.py":[null,"084c2cfcf523bc14cbf5787712eae21122d11b30"],"scripts/experiments/g2_dual_rank_boundary4_exhaustive.py":[null,"3e43df7c3da3d85c4c4a35afb2cfaf672d91417e"],"scripts/experiments/poincare_reentry_adversarial_certificate.py":[null,"20d5b40c6094eab37038a8fa30aed8f6fc1d5246"],"scripts/experiments/poincare_reentry_adversarial_independent_check.py":[null,"7697ba808d3d6169926043f9f08f28ae5afc497e"],"scripts/experiments/poincare_reentry_dual_path_certificate.py":[null,"7cd1602cad46a1e5c2355c8c3647c7c3272005fa"],"scripts/experiments/verify_reentry_compact.py":[null,"972bde756b83d687323320279c3041b8e3baa40d"]}''')
+          def blob(data):
+              return hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest()
+          assert len(manifest) == 84
+          for name, (old, new) in manifest.items():
+              p = Path(name)
+              if old is None:
+                  assert not p.exists(), name
+              else:
+                  assert blob(p.read_bytes()) == old, name
+              data = subprocess.check_output(["git", "show", pr + ":" + name])
+              assert blob(data) == new, name
+              p.parent.mkdir(parents=True, exist_ok=True)
+              p.write_bytes(data)
+          (out / "inputs.json").write_text(json.dumps({"base": os.environ["BASE_SHA"], "certificate": pr, "runner_head": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(), "files": manifest}, indent=2) + "\n")
+          d = Path("docs/certificates/g2_parity_bridge_20261127")
+          for line in (d / "SHA256SUMS").read_text().splitlines():
+              digest, name = line.split(maxsplit=1)
+              assert Path(name).name == name
+              assert hashlib.sha256((d / name).read_bytes()).hexdigest() == digest, name
+          print("CANDIDATE_OVERLAY := PASS 84/84")
+          print("G2_ARCHIVE_SHA256 := PASS")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Production kernel and finite certificate audits
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib, json, os, re, resource, signal, subprocess, sys
+          from pathlib import Path
+          assert sys.flags.optimize == 0
+          out = Path(os.environ["RUNNER_TEMP"]) / "pr208-receipts"
+          manifest = json.loads((out / "inputs.json").read_text())["files"]
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          def run(cmd, log, timeout=600, cwd=None, memory=False):
+              def guard():
+                  resource.setrlimit(resource.RLIMIT_AS, (5*1024**3, 5*1024**3))
+              with log.open("wb") as f:
+                  p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True, cwd=cwd, preexec_fn=guard if memory else None)
+                  try:
+                      rc = p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid, signal.SIGKILL)
+                      p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: " + str(cmd))
+              if rc:
+                  print(log.read_text(errors="replace")[-10000:])
+                  raise SystemExit("FAILED_OR_INCOMPLETE: " + str(cmd))
+          run(["lake", "env", "lean", "--version"], out / "toolchain.txt")
+          deps = {}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              if p.get("type") != "git":
+                  continue
+              d = Path(".lake/packages") / p["name"]
+              rev = subprocess.check_output(["git", "-C", str(d), "rev-parse", "HEAD"], text=True).strip()
+              assert rev == p["rev"], p["name"]
+              assert not subprocess.check_output(["git", "-C", str(d), "status", "--porcelain", "--untracked-files=no"])
+              deps[p["name"]] = rev
+          assert deps["mathlib"] == "05c4d64fa23b17a64c9ad4c53778102319544ac6"
+          (out / "dependencies.json").write_text(json.dumps(deps, indent=2) + "\n")
+          print("DEPENDENCY_PINS := PASS", len(deps))
+          production = {
+              "GlobalMove32ReentryDyadicGridVertices": ("Poincare.CarrierLoopNullHomotopyData", 12),
+              "DualPathNonboundaryParity": ("Poincare.DualPathParity", 2),
+              "DualPotentialReconstruction": ("Poincare.DualPotentialCandidate", 7),
+              "G2GridStokes": ("Poincare.G2GridStokes", 3),
+              "G2GridFourCellCorner": ("Poincare.CarrierLoopNullHomotopyData", 2),
+              "G2CarrierGridCocyclePerimeter": ("Poincare", 1),
+              "G2ActualCarrierPerimeter": ("Poincare", 1),
+              "G2PrimalEdgeCoordinateSupport": ("Poincare", 7),
+              "G2ActualThreeConstantSides": ("Poincare", 4),
+              "G2ActiveBoundaryZero": ("Poincare", 1),
+              "G2ActualActiveBoundaryZero": ("Poincare", 1),
+              "G2IntermediateBoundaryLabels": ("Poincare", 2),
+              "G2OrderedBreakpointAnchors": ("Poincare", 2),
+              "G2PrimalEdgeSubdivisionParity": ("Poincare.G2Boundary", 3),
+              "G2OrderedBoundaryWordParity": ("Poincare.G2Boundary", 2),
+          }
+          assert len(production) == 15
+          audits = {}
+          for name, (ns, count) in production.items():
+              source = Path("lean/Poincare/" + name + ".lean").read_text()
+              assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b", source, re.M)
+              names = [ns + "." + n for n in re.findall(r"^(?:(?:protected|noncomputable)\s+)*(?:theorem|lemma)\s+(\S+)", source, re.M)]
+              assert len(names) == len(set(names)) == count, (name, names)
+              run(["lake", "build", "Poincare." + name], out / (name + ".build.log"))
+              src = out / (name + "Audit.lean")
+              src.write_text("import Poincare." + name + "\n" + "".join("#print axioms " + n + "\n" for n in names))
+              log = out / (name + ".axioms.log")
+              run(["lake", "env", "lean", str(src)], log)
+              actual = {}
+              pattern = r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+              for m in re.finditer(pattern, log.read_text(), re.M):
+                  n = m.group(1)
+                  axioms = {x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  assert axioms <= allowed, (n, axioms)
+                  assert n not in actual, n
+                  actual[n] = sorted(axioms)
+              assert set(actual) == set(names), (name, set(actual) ^ set(names))
+              audits[name] = actual
+              print(name, "LEAN_AND_AXIOMS_PASS", count)
+          assert sum(map(len, audits.values())) == 50
+          (out / "axioms.json").write_text(json.dumps(audits, indent=2) + "\n")
+          # Rebuild the previously merged downstream consumer after changing
+          # its dyadic-grid dependency, as well as the aggregate root.
+          run(["lake", "build", "Poincare.HighFanCommonCofaceFilling"], out / "HighFanCommonCofaceFilling.downstream.log", timeout=900)
+          run(["lake", "build", "Poincare"], out / "integrated-root.build.log", timeout=900)
+          d = Path("docs/certificates/g2_parity_bridge_20261127").resolve()
+          fixtures = {
+              "verify_g2_local_potential_gluing.py": "g2_local_potential_gluing_receipt.json",
+              "verify_g2_localization_rank.py": "g2_localization_rank_receipt.json",
+              "verify_g2_obstruction_isomorphism.py": "g2_obstruction_isomorphism_receipt.json",
+              "verify_g2_partition.py": "g2_partition_receipt.txt",
+              "verify_g2_vertex_grid.py": "g2_vertex_grid_receipt.json",
+          }
+          def normalized(p):
+              if p.suffix == ".json":
+                  data = json.loads(p.read_text())
+                  if "elapsed_seconds" in data:
+                      elapsed = data.pop("elapsed_seconds")
+                      assert isinstance(elapsed, (int, float)) and elapsed >= 0
+                  return data
+              return p.read_bytes()
+          for script, receipt in fixtures.items():
+              expected = normalized(d / receipt)
+              for suffix in ["first", "second"]:
+                  result = out / (Path(script).stem + "." + suffix + Path(receipt).suffix)
+                  run(["python3", "-B", script], result, timeout=120, cwd=d, memory=True)
+                  assert normalized(result) == expected, script
+              print(script, "PASS_DOUBLE_REPLAY")
+          changed = set(subprocess.check_output(["git", "diff", "--name-only", "HEAD"], text=True).splitlines())
+          untracked = set(subprocess.check_output(["git", "ls-files", "--others", "--exclude-standard"], text=True).splitlines())
+          assert changed | untracked == set(manifest), (changed | untracked) ^ set(manifest)
+          for name, (_, new) in manifest.items():
+              data = Path(name).read_bytes()
+              assert hashlib.sha1(f"blob {len(data)}\0".encode() + data).hexdigest() == new, name
+          result = {"status": "PASS", "public_theorem_audits": 50, "production_modules": 15, "finite_double_replays": 5, "historical_exploratory_candidates": "NOT_RUN", "additional_reentry_experiments": "NOT_RUN", "actual_incidence_bridge": "OPEN", "global_poincare": "OPEN"}
+          (out / "RESULT.json").write_text(json.dumps(result, indent=2) + "\n")
+          print("LEAN_AXIOM_AUDIT_ENTRIES := PASS 50/50")
+          print("PR208_REMOTE_GATES := PASS")
+          PY
+      - name: Preserve replay receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr208-exact-replay-receipts
+          path: ${{ runner.temp }}/pr208-receipts
+          if-no-files-found: error
