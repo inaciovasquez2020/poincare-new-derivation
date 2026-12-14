@@ -1,0 +1,106 @@
+name: G2 Phase B production integration
+on:
+  push:
+    branches: [research/g2-phase-b-integration-20261214]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean/Poincare/G2AmbientCocycleExactness.lean'
+      - '.github/workflows/g2-phase-b-integration-20261214.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify immutable Phase A and candidate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/G2ClosedPrimalWalk.lean)" = "6c851552533dba5e0fdf11cdf993c53abd708669"
+          test "$(git hash-object research/candidates/G2CocyclePotentialCandidate.lean)" = "8e6b60c09ed30a121551c1f82a5bcf72e3d9e7ae"
+          test "$(git hash-object research/candidates/G2GlobalParityCandidate.lean)" = "24419be0c1a581169a28d007091236bfc5790432"
+          test "$(git hash-object lean/Poincare/G2AmbientCocycleExactness.lean)" = "5aaef8835af3ec0446d6dc946de9a1c8692461ec"
+          mkdir -p "$RUNNER_TEMP/g2-phase-b-receipts"
+          python3 -u - <<'PY'
+          from pathlib import Path
+          import re,os,hashlib
+          a=Path("research/candidates/G2CocyclePotentialCandidate.lean").read_text()
+          b=Path("research/candidates/G2GlobalParityCandidate.lean").read_text()
+          s=Path("lean/Poincare/G2AmbientCocycleExactness.lean").read_text()
+          assert a[a.index("namespace Poincare"):a.index("/-- Actual link cocycles")] in s
+          assert b[b.index("/-- Every ambient"):b.index("/-- A single ambient")] in s
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-b-receipts"
+          (out/"source.lean").write_text(s)
+          (out/"source.sha256").write_text(hashlib.sha256(s.encode()).hexdigest()+"\n")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit Phase B
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json,os,re,signal,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-b-receipts"
+          def run(cmd,name,timeout=900):
+              with (out/name).open("wb") as f:
+                  p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+                  try: rc=p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid,signal.SIGKILL); p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: "+str(cmd))
+              s=(out/name).read_text(errors="replace")
+              if rc:
+                  print(s[-20000:]); raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return s
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          print("DEPENDENCY_PINS := PASS 9/9")
+          run(["lake","build","Poincare.G2ClosedPrimalWalk"],"module.build.log",1200)
+          run(["lake","build","Poincare.G2ClosedPrimalWalk"],"phase-a.build.log",1200)
+          run(["lake","build","Poincare.G2AmbientCocycleExactness"],"phase-b.build.log",1200)
+          s=run(["lake","env","lean","lean/Poincare/G2AmbientCocycleExactness.lean"],"phase-b.lean.log")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          expected={"Poincare.g2_graph_potential_of_closed_walks_candidate","Poincare.g2_ambient_cocycle_exact_candidate","Poincare.g2_ambient_cocycle_iff_potential_candidate"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s,re.M):
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert m.group(1) in expected and m.group(1) not in results and ax<=allowed,(m.group(1),ax)
+              results[m.group(1)]=sorted(ax)
+          assert set(results)==expected,results
+          p=out/"ImportAudit.lean"
+          p.write_text("import Poincare.G2AmbientCocycleExactness\n"+"".join("#print axioms "+n+"\n" for n in sorted(expected) if "graph_potential" not in n))
+          imported=run(["lake","env","lean",str(p)],"import.lean.log")
+          for n in expected:
+              if "graph_potential" not in n:
+                  assert ("\'"+n+"\'") in imported, n
+          assert "sorryAx" not in imported, imported
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"represented edge coefficient iff","global_poincare":"OPEN"},indent=2)+"\n")
+          print("PHASE_B_REPRESENTED_EXACTNESS := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-phase-b-receipts
+          path: ${{ runner.temp }}/g2-phase-b-receipts
+          if-no-files-found: error
