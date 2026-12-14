@@ -1,0 +1,146 @@
+name: G2 closed primal walk exact candidate replay
+on:
+  push:
+    branches: [verify/g2-closed-primal-walk-20261214]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  replay:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      BASE_SHA: 11e93d6c273a9479e0a291f068388b8c6276818e
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Preserve and assemble exact candidates
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD^)" = "$BASE_SHA"
+          test "$(git diff --name-only "$BASE_SHA" HEAD)" = ".github/workflows/g2-closed-primal-walk-replay-20261214.yml"
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          mkdir -p "$RUNNER_TEMP/g2-walk-receipts"
+          python3 -u - <<'PY'
+          import hashlib, json, os, re, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "g2-walk-receipts"
+          files = {
+              "research/candidates/G2PiecewisePrimalLoopCancellation.lean": "0972903e1225e8a91d94149c878dbc634f65f1aa",
+              "docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean": "ce0449eed288f8c73c26585a6ddf37b2840dc198",
+          }
+          data = []
+          for name, expected in files.items():
+              raw = Path(name).read_bytes()
+              assert hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest() == expected, name
+              assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b", raw.decode(), re.M), name
+              (out / Path(name).name).write_bytes(raw)
+              data.append(raw)
+          # Required import from the appended candidate's header. No changes
+          # to either proof body or theorem statement.
+          assert b"import Poincare.CarrierPolygonalPath" not in data[0]
+          (out / "PiecewiseReplay.lean").write_bytes(data[0])
+          (out / "ClosedWalkReplay.lean").write_bytes(
+              b"import Poincare.CarrierPolygonalPath\n" + data[0] + b"\n\n" + data[1])
+          (out / "inputs.json").write_text(json.dumps({
+              "base": os.environ["BASE_SHA"], "runner_head": subprocess.check_output(["git","rev-parse","HEAD"], text=True).strip(),
+              "source_blobs": files, "assembly": "required import, original piecewise source, two newlines, original append-only candidate",
+              "piecewise_sha256": hashlib.sha256((out/"PiecewiseReplay.lean").read_bytes()).hexdigest(),
+              "combined_sha256": hashlib.sha256((out/"ClosedWalkReplay.lean").read_bytes()).hexdigest()
+          }, indent=2)+"\n")
+          print("EXACT_SOURCE_PRESERVATION := PASS 2/2")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Pinned Lean candidate and axiom verification
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib, json, os, re, signal, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "g2-walk-receipts"
+          inputs = json.loads((out/"inputs.json").read_text())
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          def run(cmd, name, timeout=900):
+              log = out / name
+              with log.open("wb") as f:
+                  p = subprocess.Popen(cmd, stdout=f, stderr=subprocess.STDOUT, start_new_session=True)
+                  try:
+                      rc = p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid, signal.SIGKILL)
+                      p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: " + str(cmd))
+              s = log.read_text(errors="replace")
+              if rc:
+                  print(s[-20000:])
+                  raise SystemExit("FIRST_FAILED_GATE: " + str(cmd))
+              return s
+          run(["lake","env","lean","--version"], "toolchain.log")
+          deps = {}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"] == "git"
+              d = Path(".lake/packages") / p["name"]
+              rev = subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"], text=True).strip()
+              assert rev == p["rev"], p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]] = rev
+          assert len(deps) == 9 and deps["mathlib"] == "05c4d64fa23b17a64c9ad4c53778102319544ac6"
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          print("DEPENDENCY_PINS := PASS 9/9")
+          run(["lake","build",
+              "Poincare.G2OrderedBoundaryWordParity",
+              "Poincare.G2OrderedBreakpointAnchors",
+              "Poincare.G2IntermediateBoundaryLabels",
+              "Poincare.G2ActualActiveBoundaryZero",
+              "Poincare.CarrierPolygonalPath"], "prerequisites.log", timeout=1200)
+          pattern = r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)"
+          def audit(s, expected):
+              results = {}
+              for m in re.finditer(pattern,s,re.M):
+                  actual = m.group(1)
+                  axioms = {x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  # The private partition helper may print its internal name.
+                  matching = [n for n in expected if actual == n or actual == "Poincare."+n or
+                      (n == "g2Partition_nonempty" and actual.startswith("_private.") and actual.endswith(".Poincare."+n))]
+                  assert len(matching) == 1, (actual, matching)
+                  n = matching[0]
+                  assert n not in results and axioms <= allowed, (actual,axioms)
+                  results[n] = {"printed_name":actual,"axioms":sorted(axioms)}
+              assert set(results) == set(expected), (results,expected)
+              return results
+          s = run(["lake","env","lean",str(out/"PiecewiseReplay.lean")], "piecewise.lean.log")
+          a = audit(s,["g2_piecewise_primal_loop_pairing_zero"])
+          (out/"piecewise.axioms.json").write_text(json.dumps(a,indent=2)+"\n")
+          print("PIECEWISE_PRIMAL_LOOP := LEAN_VERIFIED")
+          s = run(["lake","env","lean",str(out/"ClosedWalkReplay.lean")], "closed-walk.lean.log")
+          b = audit(s,["g2_piecewise_primal_loop_pairing_zero","g2Partition_nonempty","g2_closed_primal_walk_pairing_zero_candidate"])
+          (out/"closed-walk.axioms.json").write_text(json.dumps(b,indent=2)+"\n")
+          for name, expected in inputs["source_blobs"].items():
+              raw = Path(name).read_bytes()
+              assert raw == (out/Path(name).name).read_bytes()
+              assert hashlib.sha1(f"blob {len(raw)}\0".encode()+raw).hexdigest()==expected
+          for name,key in [("PiecewiseReplay.lean","piecewise_sha256"),("ClosedWalkReplay.lean","combined_sha256")]:
+              assert hashlib.sha256((out/name).read_bytes()).hexdigest()==inputs[key]
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          result = {"status":"PASS","phase_a":"LEAN_VERIFIED_NONEMPTY_DISTINCT_CONSECUTIVE_WALKS",
+                    "audited_declarations":3,"repeated_vertex_extension":"NOT_RUN",
+                    "empty_walk_extension":"NOT_RUN","phase_b":"OPEN_IN_LEAN","global_poincare":"OPEN"}
+          (out/"RESULT.json").write_text(json.dumps(result,indent=2)+"\n")
+          print("CLOSED_PRIMAL_WALK := LEAN_VERIFIED")
+          print("AXIOM_AUDIT := PASS 3/3")
+          print("EXACT_REPLAY_GATES := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-closed-primal-walk-receipts
+          path: ${{ runner.temp }}/g2-walk-receipts
+          if-no-files-found: error
