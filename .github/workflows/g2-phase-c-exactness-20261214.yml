@@ -1,0 +1,93 @@
+name: G2 Phase C isolated vertex-link exactness
+on:
+  push:
+    branches: [research/g2-phase-c-exactness-20261214]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify immutable Phase A and candidate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/G2ClosedPrimalWalk.lean)" = "6c851552533dba5e0fdf11cdf993c53abd708669"
+          test "$(git hash-object lean/Poincare/G2AmbientCocycleExactness.lean)" = "5aaef8835af3ec0446d6dc946de9a1c8692461ec"
+          test "$(git hash-object research/candidates/G2VertexLinkWalkCandidate.lean)" = "7c945d2aa3488b8e65eea0b33de6f5fe1ee15126"
+          test "$(git hash-object research/candidates/G2PhaseCExactnessReplay.lean)" = "af8641a45a0c29801f0c11ac0fb13cdf6e2ac4fd"
+          mkdir -p "$RUNNER_TEMP/g2-phase-c-receipts"
+          python3 -u - <<'PY'
+          from pathlib import Path
+          import re,os,hashlib
+          a=Path("research/candidates/G2VertexLinkWalkCandidate.lean").read_text()
+          s=Path("research/candidates/G2PhaseCExactnessReplay.lean").read_text()
+          assert a[a.index("namespace Poincare"):a.rindex("end Poincare")] in s
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-c-receipts"
+          (out/"source.lean").write_text(s)
+          (out/"source.sha256").write_text(hashlib.sha256(s.encode()).hexdigest()+"\n")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit Phase C
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json,os,re,signal,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-c-receipts"
+          def run(cmd,name,timeout=900):
+              with (out/name).open("wb") as f:
+                  p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+                  try: rc=p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid,signal.SIGKILL); p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: "+str(cmd))
+              s=(out/name).read_text(errors="replace")
+              if rc:
+                  print(s[-20000:]); raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return s
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          print("DEPENDENCY_PINS := PASS 9/9")
+          run(["lake","build","Poincare.G2ClosedPrimalWalk"],"module.build.log",1200)
+          run(["lake","build","Poincare.G2AmbientCocycleExactness","Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness"],"parents.build.log",1200)
+          s=run(["lake","env","lean","research/candidates/G2PhaseCExactnessReplay.lean"],"phase-c.lean.log")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          expected={"g2LinkSupportCarrier_space","g2_vertex_link_closed_walk_pairing_zero_candidate","g2_vertex_link_cocycle_exact_candidate","g2_vertex_link_cocycle_iff_potential_candidate"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s,re.M):
+              actual=m.group(1)
+              names=[n for n in expected if actual==n or actual=="Poincare."+n or (n=="g2LinkSupportCarrier_space" and actual.startswith("_private.") and actual.endswith(".Poincare."+n))]
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert len(names)==1 and names[0] not in results and ax<=allowed,(actual,ax)
+              results[names[0]]=sorted(ax)
+          assert set(results)==expected,results
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"represented vertex-link edge coefficient iff","global_poincare":"OPEN"},indent=2)+"\n")
+          print("PHASE_C_REPRESENTED_EXACTNESS := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-phase-c-receipts
+          path: ${{ runner.temp }}/g2-phase-c-receipts
+          if-no-files-found: error
