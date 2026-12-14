@@ -1,0 +1,108 @@
+name: G2 closed primal walk production integration
+on:
+  push:
+    branches: [research/g2-primal-walk-integration-20261214]
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean/Poincare/G2ClosedPrimalWalk.lean'
+      - '.github/workflows/g2-closed-primal-walk-integration-20261214.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Exact source and dependency manifest
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object research/candidates/G2PiecewisePrimalLoopCancellation.lean)" = "0972903e1225e8a91d94149c878dbc634f65f1aa"
+          test "$(git hash-object docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean)" = "ce0449eed288f8c73c26585a6ddf37b2840dc198"
+          mkdir -p "$RUNNER_TEMP/g2-integration-receipts"
+          python3 -u - <<'PY'
+          from pathlib import Path
+          import hashlib, os, re
+          a = Path("research/candidates/G2PiecewisePrimalLoopCancellation.lean").read_bytes()
+          b = Path("docs/certificates/g2_parity_bridge_20261127/G2ClosedPrimalWalkCandidate.lean").read_bytes()
+          source = Path("lean/Poincare/G2ClosedPrimalWalk.lean").read_bytes()
+          assert source == b"import Poincare.CarrierPolygonalPath\n" + a + b"\n\n" + b
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",source.decode(),re.M)
+          out = Path(os.environ["RUNNER_TEMP"]) / "g2-integration-receipts"
+          (out/"G2ClosedPrimalWalk.lean").write_bytes(source)
+          (out/"source.sha256").write_text(hashlib.sha256(source).hexdigest()+"\n")
+          print("EXACT_INTEGRATION_SOURCE := PASS")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Build importable module and audit axioms
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json, os, re, signal, subprocess
+          from pathlib import Path
+          out = Path(os.environ["RUNNER_TEMP"]) / "g2-integration-receipts"
+          def run(cmd,name,timeout=900):
+              log=out/name
+              with log.open("wb") as f:
+                  p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+                  try: rc=p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid,signal.SIGKILL); p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: "+str(cmd))
+              s=log.read_text(errors="replace")
+              if rc:
+                  print(s[-20000:]); raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return s
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          print("DEPENDENCY_PINS := PASS 9/9")
+          run(["lake","build","Poincare.G2ClosedPrimalWalk"],"module.build.log",1200)
+          allowed={"propext","Classical.choice","Quot.sound"}
+          def audit(s,expected):
+              results={}
+              for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s,re.M):
+                  actual=m.group(1)
+                  ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+                  names=[n for n in expected if actual==n or actual=="Poincare."+n or (n=="g2Partition_nonempty" and actual.startswith("_private.") and actual.endswith(".Poincare."+n))]
+                  assert len(names)==1 and names[0] not in results and ax<=allowed,(actual,ax)
+                  results[names[0]]=sorted(ax)
+              assert set(results)==set(expected),(results,expected)
+              return results
+          public=["g2_piecewise_primal_loop_pairing_zero","g2_closed_primal_walk_pairing_zero_candidate"]
+          s=run(["lake","env","lean","lean/Poincare/G2ClosedPrimalWalk.lean"],"source.lean.log")
+          results=audit(s,public+["g2Partition_nonempty"])
+          p=out/"ImportAudit.lean"
+          p.write_text("import Poincare.G2ClosedPrimalWalk\n"+"".join("#print axioms Poincare."+n+"\n" for n in public))
+          audit(run(["lake","env","lean",str(p)],"import.lean.log"),public)
+          assert Path("lean/Poincare/G2ClosedPrimalWalk.lean").read_bytes()==(out/"G2ClosedPrimalWalk.lean").read_bytes()
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","source_axioms":results,"import_audit":"PASS","global_poincare":"OPEN"},indent=2)+"\n")
+          print("PHASE_A_PRODUCTION_IMPORT := PASS")
+          print("PHASE_A_INTEGRATION_GATES := PASS")
+          PY
+      - name: Preserve integration receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-closed-primal-walk-integration-receipts
+          path: ${{ runner.temp }}/g2-integration-receipts
+          if-no-files-found: error
