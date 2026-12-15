@@ -1,0 +1,77 @@
+name: G3 relative region gluing
+on:
+  push:
+    branches: [research/g3-relative-region-gluing-20261215]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Pin verified counting foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/TriangulationTopologicalGeometricCompactness.lean)" = "cfe8b5d8a7b525b697f353e6407eb3e0130474b1"
+          mkdir -p "$RUNNER_TEMP/g3-relative-region-gluing"
+          cp research/candidates/G3RelativeRegionGluingCandidate.lean "$RUNNER_TEMP/g3-relative-region-gluing/source.lean"
+          sha256sum "$RUNNER_TEMP/g3-relative-region-gluing/source.lean" > "$RUNNER_TEMP/g3-relative-region-gluing/source.sha256"
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g3-relative-region-gluing"
+          s=(out/"source.lean").read_text()
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          def run(cmd,name,timeout):
+              with (out/name).open("wb") as f:
+                  p=subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              log=(out/name).read_text(errors="replace")
+              if p.returncode:
+                  print(log[-20000:])
+                  raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return log
+          run(["lake","build","Poincare.TriangulationTopologicalGeometricCompactness"],"parent.build.log",1200)
+          log=run(["lake","env","lean",str(out/"source.lean")],"candidate.lean.log",900)
+          expected={"Poincare.g3_compact_region_gluing","Poincare.g3_regionSpace_compact","Poincare.g3_regionSpace_perm_append","Poincare.g3_represented_region_homeomorphic"}
+          allowed={"propext","Classical.choice","Quot.sound"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log,re.M):
+              name=m.group(1)
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert name in expected and name not in results and ax<=allowed,(name,ax)
+              results[name]=sorted(ax)
+          assert set(results)==expected,results
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"relative local homeomorphism glued to actual represented exterior; local homeomorphism and overlap are explicit hypotheses","global_poincare":"OPEN"},indent=2)+"\n")
+          print("G3_RELATIVE_REGION_GLUING := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g3-relative-region-gluing-receipts
+          path: ${{ runner.temp }}/g3-relative-region-gluing
+          if-no-files-found: error
