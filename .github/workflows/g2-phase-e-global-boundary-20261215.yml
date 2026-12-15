@@ -1,0 +1,131 @@
+name: G2 Phase E actual global face-cycle boundary
+on:
+  push:
+    branches: [research/g2-phase-e-global-boundary-20261215]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Verify immutable Phase A and candidate inputs
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/G2ClosedPrimalWalk.lean)" = "6c851552533dba5e0fdf11cdf993c53abd708669"
+          test "$(git hash-object lean/Poincare/G2AmbientCocycleExactness.lean)" = "5aaef8835af3ec0446d6dc946de9a1c8692461ec"
+          test "$(git hash-object research/candidates/G2VertexLinkWalkCandidate.lean)" = "7c945d2aa3488b8e65eea0b33de6f5fe1ee15126"
+          test "$(git hash-object research/candidates/G2PhaseCExactnessReplay.lean)" = "af8641a45a0c29801f0c11ac0fb13cdf6e2ac4fd"
+          test "$(git hash-object research/candidates/G2VertexLinkH1Candidate.lean)" = "1babd94e98eaa502d0b315b6492c14a6f90070f7"
+          test "$(git hash-object lean/Poincare/VertexLinkMod2Chain.lean)" = "ff5e20e5906bb1cf65ac840271b186ab55a35339"
+          test "$(git hash-object research/candidates/G2LocalTetPotentialCandidate.lean)" = "d410c8919a123294ced25656ae1b573f7e4f0eff"
+          test "$(git hash-object research/candidates/G2FaceCycleRestrictionCandidate.lean)" = "42f9fec8ed899845ca0c3185436cd927e140911c"
+          test "$(git hash-object research/candidates/G2EdgeStarGluingCandidate.lean)" = "99827b5ad31f79c7800f0a48d6d177342206c788"
+          test "$(git hash-object lean/Poincare/TriangulationTopologicalManifoldVertexLinkStarConnectedness.lean)" = "39a408aa2d440271638b12826ba98b967172118a"
+          test "$(git hash-object research/candidates/G2GlobalParityCandidate.lean)" = "24419be0c1a581169a28d007091236bfc5790432"
+          mkdir -p "$RUNNER_TEMP/g2-phase-e-receipts"
+          python3 -u - <<'PY'
+          from pathlib import Path
+          import re,os,hashlib
+          a=Path("research/candidates/G2VertexLinkWalkCandidate.lean").read_text()
+          s=Path("research/candidates/G2PhaseCExactnessReplay.lean").read_text()
+          assert a[a.index("namespace Poincare"):a.rindex("end Poincare")] in s
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-e-receipts"
+          h=Path("research/candidates/G2VertexLinkH1Candidate.lean").read_text()
+          s="import Poincare.VertexLinkMod2Chain\nimport Mathlib.LinearAlgebra.Dual.Lemmas\n"+s+"\n"+h[h.index("namespace Poincare"):]
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          assert hashlib.sha256(s.encode()).hexdigest()=="ad5f2b76a049eb0a24378f7a964d599228fbd0b083a4dd7e477ecbd7da8bca09"
+          (out/"D1-source.lean").write_text(s)
+          t=Path("research/candidates/G2LocalTetPotentialCandidate.lean").read_text()
+          s=s+"\n"+t[t.index("namespace Poincare"):]
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          assert hashlib.sha256(s.encode()).hexdigest()=="827792130a677ce32bd8fa3ba4b8ab5a5a82f2d2eee3560df14408558f004645"
+          (out/"D2-source.lean").write_text(s)
+          f=Path("research/candidates/G2FaceCycleRestrictionCandidate.lean").read_text()
+          s=s+"\n"+f[f.index("namespace Poincare"):]
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          assert hashlib.sha256(s.encode()).hexdigest()=="0380cf97dfca44bc96adb86bb28e058504f12ff42b80ca90e5c56e3f42eb50e0"
+          (out/"D3a-source.lean").write_text(s)
+          f=Path("research/candidates/G2EdgeStarGluingCandidate.lean").read_text()
+          s="import Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness\n"+s+"\n"+f[f.index("namespace Poincare"):]
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          assert hashlib.sha256(s.encode()).hexdigest()=="659bddf99a4af1beadbd9e1364aaddadd8398c76b8d3881ad2ed69fa99e7e867"
+          (out/"D3b-source.lean").write_text(s)
+          f=Path("research/candidates/G2GlobalParityCandidate.lean").read_text()
+          # Reuse the already imported and verified Phase B declaration.
+          a=Path("lean/Poincare/G2AmbientCocycleExactness.lean").read_text()
+          duplicate=f[f.index("theorem g2_ambient_cocycle_exact_candidate"):f.index("/-- A single ambient tetrahedron potential")].strip()
+          assert duplicate in a
+          tail=f[f.index("/-- A single ambient tetrahedron potential"):]
+          assert "theorem g2_ambient_cocycle_exact_candidate" not in tail
+          s=s+"\nnamespace Poincare\n\n"+tail
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          (out/"source.lean").write_text(s)
+          (out/"source.sha256").write_text(hashlib.sha256(s.encode()).hexdigest()+"\n")
+          PY
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit Phase E
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import json,os,re,signal,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g2-phase-e-receipts"
+          def run(cmd,name,timeout=900):
+              with (out/name).open("wb") as f:
+                  p=subprocess.Popen(cmd,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
+                  try: rc=p.wait(timeout=timeout)
+                  except subprocess.TimeoutExpired:
+                      os.killpg(p.pid,signal.SIGKILL); p.wait()
+                      raise SystemExit("INCOMPLETE_TIMEOUT: "+str(cmd))
+              s=(out/name).read_text(errors="replace")
+              if rc:
+                  print(s[-20000:]); raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return s
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          print("DEPENDENCY_PINS := PASS 9/9")
+          run(["lake","build","Poincare.G2ClosedPrimalWalk"],"module.build.log",1200)
+          run(["lake","build","Poincare.G2AmbientCocycleExactness","Poincare.TriangulationTopologicalManifoldVertexLinkSimplyConnectedness"],"parents.build.log",1200)
+          run(["lake","build","Poincare.VertexLinkMod2Chain"],"chain.build.log",1200)
+          run(["lake","build","Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness"],"edge-star.build.log",1200)
+          s=run(["lake","env","lean",str(out/"source.lean")],"phase-e.lean.log")
+          allowed={"propext","Classical.choice","Quot.sound"}
+          expected={"g2LinkSupportCarrier_space","g2_vertex_link_closed_walk_pairing_zero_candidate","g2_vertex_link_cocycle_exact_candidate","g2_vertex_link_cocycle_iff_potential_candidate","g2_vertex_link_mod2_h1_zero_candidate","g2_link_extraction_injective_candidate","g2_local_tet_potential_of_link_cycle_candidate","g2_mem_actualFaces_iff","g2_face_cycle_restriction_boundary_candidate","g2_face_cycle_restricts_to_link_cycle_candidate","g2_local_tet_potential_of_face_cycle_candidate","g2_local_face_potentials_candidate","g2_edge_star_transition_invariant_candidate","g2_face_cycle_transition_cocycle_candidate","g2_ambient_cocycle_exact_candidate","g2_global_face_potential_candidate","g2_actual_face_cycle_is_boundary_candidate"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",s,re.M):
+              actual=m.group(1)
+              names=[n for n in expected if actual==n or actual=="Poincare."+n or (n=="g2LinkSupportCarrier_space" and actual.startswith("_private.") and actual.endswith(".Poincare."+n))]
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert len(names)==1 and names[0] not in results and ax<=allowed,(actual,ax)
+              results[names[0]]=sorted(ax)
+          assert set(results)==expected,results
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"actual ambient face cycle is a tetrahedron boundary","global_poincare":"OPEN"},indent=2)+"\n")
+          print("PHASE_E_ACTUAL_FACE_CYCLE_BOUNDARY := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g2-phase-e-receipts
+          path: ${{ runner.temp }}/g2-phase-e-receipts
+          if-no-files-found: error
