@@ -1,0 +1,77 @@
+name: G3 represented cone count bridge
+on:
+  push:
+    branches: [research/g3-represented-cone-counts-20261215]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Pin verified counting foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/PhiSupportEulerCount.lean)" = "19d971caa84ede574e83965142aa41503d84911a"
+          mkdir -p "$RUNNER_TEMP/g3-represented-cone-counts"
+          cp research/candidates/G3RepresentedConeCountsCandidate.lean "$RUNNER_TEMP/g3-represented-cone-counts/source.lean"
+          sha256sum "$RUNNER_TEMP/g3-represented-cone-counts/source.lean" > "$RUNNER_TEMP/g3-represented-cone-counts/source.sha256"
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g3-represented-cone-counts"
+          s=(out/"source.lean").read_text()
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          def run(cmd,name,timeout):
+              with (out/name).open("wb") as f:
+                  p=subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              log=(out/name).read_text(errors="replace")
+              if p.returncode:
+                  print(log[-20000:])
+                  raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return log
+          run(["lake","build","Poincare.PhiSupportEulerCount"],"parent.build.log",1200)
+          log=run(["lake","env","lean",str(out/"source.lean")],"candidate.lean.log",900)
+          expected={"Poincare.g3_tetSupport_append","Poincare.g3_tetSupport_perm","Poincare.g3_tetSupport_card","Poincare.g3_cone_support","Poincare.g3_region_count_balance","Poincare.g3_represented_cone_delta","Poincare.g3_represented_cone_profit_iff"}
+          allowed={"propext","Classical.choice","Quot.sound"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log,re.M):
+              name=m.group(1)
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert name in expected and name not in results and ax<=allowed,(name,ax)
+              results[name]=sorted(ax)
+          assert set(results)==expected,results
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"represented endpoint count balance and actual PhiSupport profitability under explicit list/interface hypotheses; no homeomorphism or ball existence","global_poincare":"OPEN"},indent=2)+"\n")
+          print("G3_REPRESENTED_CONE_COUNTS := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g3-represented-cone-counts-receipts
+          path: ${{ runner.temp }}/g3-represented-cone-counts
+          if-no-files-found: error
