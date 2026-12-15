@@ -67,7 +67,7 @@ theorem g3_cone_support (z : Nat) (fs : List LinkTriangle)
     · exact Or.inr ⟨f, hf, h⟩
   · rintro (rfl | ⟨f, hf, hv⟩)
     · obtain ⟨f, hf⟩ := List.exists_mem_of_ne_nil fs hne
-      exact ⟨⟨z, f.v0, f.v1, f.v2⟩,
+      exact ⟨⟨v, f.v0, f.v1, f.v2⟩,
         List.mem_map.mpr ⟨f, hf, rfl⟩, by simp [Tet.verts]⟩
     · refine ⟨⟨z, f.v0, f.v1, f.v2⟩,
         List.mem_map.mpr ⟨f, hf, rfl⟩, ?_⟩

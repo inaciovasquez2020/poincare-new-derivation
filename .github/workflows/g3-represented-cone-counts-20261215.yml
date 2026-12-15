@@ -1,7 +1,7 @@
-name: G3 represented cone count bridge
+name: G3 represented cone count substitution repair
 on:
   push:
-    branches: [research/g3-represented-cone-counts-20261215]
+    branches: [research/g3-represented-cone-counts-repair-20261215]
 permissions:
   contents: read
 jobs:
