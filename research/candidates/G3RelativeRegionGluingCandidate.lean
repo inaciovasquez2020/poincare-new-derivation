@@ -72,7 +72,7 @@ theorem g3_compact_region_gluing
     · by_cases hq : q.1 ∈ A
       · rw [hLocal p hp, hLocal q hq] at hv
         have he : e ⟨p.1, hp⟩ = e ⟨q.1, hq⟩ := Subtype.ext hv
-        exact Subtype.ext (congrArg Subtype.val (e.injective he))
+        exact Subtype.ext (congrArg (fun a : A => a.1) (e.injective he))
       · have hqE := q.2.resolve_left hq
         rw [hLocal p hp, hExterior q hqE] at hv
         have hqB : q.1 ∈ B := hv ▸ (e ⟨p.1, hp⟩).2

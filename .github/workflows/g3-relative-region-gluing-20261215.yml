@@ -1,7 +1,7 @@
-name: G3 relative region gluing
+name: G3 relative region gluing subtype repair
 on:
   push:
-    branches: [research/g3-relative-region-gluing-20261215]
+    branches: [research/g3-relative-region-gluing-repair-20261215]
 permissions:
   contents: read
 jobs:
