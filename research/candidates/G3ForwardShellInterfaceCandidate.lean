@@ -40,13 +40,16 @@ theorem g3_triangle_star_exhaustion
       VertexLinkStarAdjacent K v x u w →
       (u = p ∨ u = q ∨ u = r) → (w = p ∨ w = q ∨ w = r) := by
     intro u w hstep hu
-    rcases hu with rfl | rfl | rfl
-    · exact g3_star_neighbor_exhaustion hdeg hp hpq.symm hpr.symm hqr
+    rcases hu with hu | hu | hu
+    · subst u
+      exact g3_star_neighbor_exhaustion hdeg hp hpq.symm hpr.symm hqr
         hpqA hprA hstep
-    · have h := g3_star_neighbor_exhaustion hdeg hq hpq hqr.symm hpr
+    · subst u
+      have h := g3_star_neighbor_exhaustion hdeg hq hpq hqr.symm hpr
         (VertexLinkStarAdjacent.symm K v x p q hpqA) hqrA hstep
       tauto
-    · have h := g3_star_neighbor_exhaustion hdeg hr hpr hqr hpq
+    · subst u
+      have h := g3_star_neighbor_exhaustion hdeg hr hpr hqr hpq
         (VertexLinkStarAdjacent.symm K v x p r hprA)
         (VertexLinkStarAdjacent.symm K v x q r hqrA) hstep
       tauto

@@ -1,7 +1,7 @@
-name: G3 forward shell interface
+name: G3 forward link substitution repair
 on:
   push:
-    branches: [research/g3-forward-shell-interface-20261216]
+    branches: [research/g3-forward-link-substitution-repair-20261216]
 permissions:
   contents: read
 jobs:
