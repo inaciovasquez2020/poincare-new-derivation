@@ -180,7 +180,9 @@ theorem g3_three_face_star_saturated
   have hpair : (s.sourceTets ++ rest).Pairwise
       (fun t u => ¬ SameTetVertices t u) := hcore.2.1
   intro t ht heT
-  have htK : t ∈ K.tets := List.mem_append_right _ ht
+  have htK : t ∈ K.tets := by
+    change t ∈ s.sourceTets ++ rest
+    exact List.mem_append_right s.sourceTets ht
   obtain ⟨u, hu, htu⟩ := hsat t htK heT
   exact (List.pairwise_append.mp hpair).2.2 u hu t ht
     (sameTetVertices_symm htu)
