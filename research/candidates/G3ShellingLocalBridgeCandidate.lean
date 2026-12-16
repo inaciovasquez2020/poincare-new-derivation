@@ -100,9 +100,15 @@ theorem g3_shell_two_faces
     refine ⟨⟨⟨s.targetTet₀, by simp [K], fun _ => Iff.rfl⟩,
       ⟨s.targetTet₁, by simp [K], fun _ => Iff.rfl⟩,
       ⟨s.targetTet₂, by simp [K], fun _ => Iff.rfl⟩⟩, ?_, ?_⟩
-    · simp [Move32Site.SharedEdgeExactlyThree, K,
-        Move32Site.targetTet₀, Move32Site.targetTet₁, Move32Site.targetTet₂,
-        Tet.verts, hnil]
+    · have h0 : decide (s.d ∈ s.targetTet₀.verts ∧ s.e ∈ s.targetTet₀.verts) = true := by
+        simp [Move32Site.targetTet₀, Tet.verts]
+      have h1 : decide (s.d ∈ s.targetTet₁.verts ∧ s.e ∈ s.targetTet₁.verts) = true := by
+        simp [Move32Site.targetTet₁, Tet.verts]
+      have h2 : decide (s.d ∈ s.targetTet₂.verts ∧ s.e ∈ s.targetTet₂.verts) = true := by
+        simp [Move32Site.targetTet₂, Tet.verts]
+      change ((s.targetTet₀ :: s.targetTet₁ :: s.targetTet₂ :: rest).filter
+        (fun t => decide (s.d ∈ t.verts ∧ s.e ∈ t.verts))).length = 3
+      simp only [List.filter_cons, h0, h1, h2, hnil] <;> rfl
     · intro t ht
       change t ∈ s.targetTet₀ :: s.targetTet₁ :: s.targetTet₂ :: rest at ht
       simp only [List.mem_cons] at ht
