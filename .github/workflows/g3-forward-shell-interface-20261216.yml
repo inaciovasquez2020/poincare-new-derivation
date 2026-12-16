@@ -1,7 +1,7 @@
-name: G3 forward link substitution repair
+name: G3 forward link induction repair
 on:
   push:
-    branches: [research/g3-forward-link-substitution-repair-20261216]
+    branches: [research/g3-forward-link-induction-repair-20261216]
 permissions:
   contents: read
 jobs:

@@ -57,7 +57,7 @@ theorem g3_triangle_star_exhaustion
   have hpath := hconn p hp w hw
   induction hpath with
   | refl => exact Or.inl rfl
-  | tail _ hstep ih => exact hclosed hstep ih
+  | tail _ hstep ih => exact hclosed hstep (ih hstep.1)
 
 private theorem g3_same_of_equal_link_extract
     {v : Nat} {t u : Tet} {p : LinkTriangle}
