@@ -1,7 +1,7 @@
-name: G3 shelling incidence repair
+name: G3 shelling face absence repair
 on:
   push:
-    branches: [research/g3-shelling-incidence-repair-20261216]
+    branches: [research/g3-shelling-face-absence-repair-20261216]
 permissions:
   contents: read
 jobs:

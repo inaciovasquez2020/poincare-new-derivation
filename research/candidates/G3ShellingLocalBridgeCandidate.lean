@@ -109,13 +109,35 @@ theorem g3_shell_two_faces
       change ((s.targetTet₀ :: s.targetTet₁ :: s.targetTet₂ :: rest).filter
         (fun t => decide (s.d ∈ t.verts ∧ s.e ∈ t.verts))).length = 3
       simp only [List.filter_cons, h0, h1, h2, hnil] <;> rfl
-    · intro t ht
+    · have hna : s.a ∉ [s.b, s.c, s.d, s.e] :=
+        (List.nodup_cons.mp hd).1
+      have htail := (List.nodup_cons.mp hd).2
+      have hnb : s.b ∉ [s.c, s.d, s.e] :=
+        (List.nodup_cons.mp htail).1
+      have hnc : s.c ∉ [s.d, s.e] :=
+        (List.nodup_cons.mp (List.nodup_cons.mp htail).2).1
+      intro t ht
       change t ∈ s.targetTet₀ :: s.targetTet₁ :: s.targetTet₂ :: rest at ht
       simp only [List.mem_cons] at ht
       rcases ht with rfl | rfl | rfl | ht
-      · simp_all [Move32Site.targetTet₀, Tet.verts, eq_comm]
-      · simp_all [Move32Site.targetTet₁, Tet.verts, eq_comm]
-      · simp_all [Move32Site.targetTet₂, Tet.verts, eq_comm]
+      · intro hf
+        have hc : s.c ∈ [s.a, s.b, s.d, s.e] := hf.2.2
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hc
+        rcases hc with h | h | h | h
+        · exact hna (by simp [h])
+        · exact hnb (by simp [h])
+        · exact hnc (by simp [h])
+        · exact hnc (by simp [h])
+      · intro hf
+        have hb : s.b ∈ [s.a, s.c, s.d, s.e] := hf.2.1
+        simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
+        rcases hb with h | h | h | h
+        · exact hna (by simp [h])
+        · exact hnb (by simp [h])
+        · exact hnb (by simp [h])
+        · exact hnb (by simp [h])
+      · intro hf
+        exact hna hf.1
       · exact habs t ht
   have heq : s.replace K =
       {tets := s.sourceTet₀ :: s.sourceTet₁ :: rest} := by
