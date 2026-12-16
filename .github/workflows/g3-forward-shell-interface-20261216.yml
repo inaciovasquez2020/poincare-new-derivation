@@ -1,0 +1,81 @@
+name: G3 forward shell interface
+on:
+  push:
+    branches: [research/g3-forward-shell-interface-20261216]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Pin verified counting foundation
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat lean-toolchain)" = "leanprover/lean4:v4.30.0-rc1"
+          test "$(git hash-object lake-manifest.json)" = "10c12b914bb3026e96bc8aa4720080ec49afcbc5"
+          test "$(git hash-object lean/Poincare/PhiSupportEulerCount.lean)" = "19d971caa84ede574e83965142aa41503d84911a"
+          mkdir -p "$RUNNER_TEMP/g3-forward-shell-interface"
+          test "$(git hash-object research/candidates/G3RepresentedConeCountsCandidate.lean)" = "23fec4b7276f823cf0b409fe683f3cce882d9522"
+          test "$(git hash-object lean/Poincare/PermutationCertifiedStellar.lean)" = "1ac7fe63093123692b1ae883ae7a619f1975471f"
+          test "$(git hash-object research/candidates/G3ShellingLocalBridgeCandidate.lean)" = "76a64715b72b1cd6b25dc19dca98981d763d7756"
+          test "$(git hash-object research/candidates/G3TwoSidedShellInterfaceCandidate.lean)" = "9678d5463135b6265ec72a8655ecfad4e85c9c1c"
+          { printf 'import Poincare.PermutationCertifiedStellar\nimport Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness\nimport Poincare.Move41FourSourceCenterSaturation\nimport Poincare.TriangulationTopologicalHomeomorphTransport\n'; cat research/candidates/G3RepresentedConeCountsCandidate.lean; printf '\n'; cat research/candidates/G3ShellingLocalBridgeCandidate.lean; printf '\n'; cat research/candidates/G3TwoSidedShellInterfaceCandidate.lean; printf '\n'; cat research/candidates/G3ForwardShellInterfaceCandidate.lean; } > "$RUNNER_TEMP/g3-forward-shell-interface/source.lean"
+          sha256sum "$RUNNER_TEMP/g3-forward-shell-interface/source.lean" > "$RUNNER_TEMP/g3-forward-shell-interface/source.sha256"
+      - uses: leanprover/lean-action@v1
+        with:
+          use-github-cache: false
+      - name: Compile and audit
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -u - <<'PY'
+          import hashlib,json,os,re,subprocess
+          from pathlib import Path
+          out=Path(os.environ["RUNNER_TEMP"])/"g3-forward-shell-interface"
+          s=(out/"source.lean").read_text()
+          assert not re.search(r"^\s*(?:axiom|opaque)\b|\b(?:sorry|admit|native_decide)\b",s,re.M)
+          deps={}
+          for p in json.loads(Path("lake-manifest.json").read_text())["packages"]:
+              assert p["type"]=="git"
+              d=Path(".lake/packages")/p["name"]
+              rev=subprocess.check_output(["git","-C",str(d),"rev-parse","HEAD"],text=True).strip()
+              assert rev==p["rev"],p["name"]
+              assert not subprocess.check_output(["git","-C",str(d),"status","--porcelain","--untracked-files=no"])
+              deps[p["name"]]=rev
+          assert len(deps)==9
+          (out/"dependencies.json").write_text(json.dumps(deps,indent=2)+"\n")
+          def run(cmd,name,timeout):
+              with (out/name).open("wb") as f:
+                  p=subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,timeout=timeout)
+              log=(out/name).read_text(errors="replace")
+              if p.returncode:
+                  print(log[-20000:])
+                  raise SystemExit("FIRST_FAILED_GATE: "+str(cmd))
+              return log
+          run(["lake","build","Poincare.PhiSupportEulerCount","Poincare.PermutationCertifiedStellar","Poincare.TriangulationTopologicalManifoldVertexLinkStarConnectedness","Poincare.Move41FourSourceCenterSaturation","Poincare.TriangulationTopologicalHomeomorphTransport"],"parent.build.log",1200)
+          log=run(["lake","env","lean",str(out/"source.lean")],"candidate.lean.log",900)
+          expected={"Poincare.g3_tetSupport_append","Poincare.g3_tetSupport_perm","Poincare.g3_tetSupport_card","Poincare.g3_cone_support","Poincare.g3_region_count_balance","Poincare.g3_represented_cone_delta","Poincare.g3_represented_cone_profit_iff","Poincare.G3ShellSweep.homeomorphic","Poincare.G3ShellSweep.closedCore","Poincare.G3ShellSweep.snoc_permutationStep","Poincare.g3_shell_one_face","Poincare.g3_shell_two_faces","Poincare.g3_shell_three_faces","Poincare.g3_shell_sweep_profitable_descent","Poincare.g3_cone_old_face","Poincare.g3_shell_new_cone_face_absent","Poincare.g3_shell_absorbed_face_absent","Poincare.g3_shell_one_face_of_patch","Poincare.g3_shell_two_faces_of_patch","Poincare.g3_shell_three_faces_of_patch","Poincare.g3_triangle_star_exhaustion","Poincare.g3_two_face_star_saturated","Poincare.g3_three_face_star_saturated","Poincare.g3_shell_two_faces_of_forward_patch","Poincare.g3_shell_three_faces_of_forward_patch","Poincare.G3ShellSweep.honestManifold"}
+          allowed={"propext","Classical.choice","Quot.sound"}
+          results={}
+          for m in re.finditer(r"^'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)",log,re.M):
+              name=m.group(1)
+              ax={x.strip() for x in (m.group(2) or "").split(",") if x.strip()}
+              assert name in expected and name not in results and ax<=allowed,(name,ax)
+              results[name]=sorted(ax)
+          assert set(results)==expected,results
+          assert not subprocess.check_output(["git","status","--porcelain","--untracked-files=no"])
+          (out/"RESULT.json").write_text(json.dumps({"status":"PASS","axioms":results,"scope":"honest manifold edge/vertex link connectedness supplies absorbed star saturation; forward full-face restriction suffices for canonical attachment; arbitrary shelling representation and universal selection remain open","global_poincare":"OPEN"},indent=2)+"\n")
+          print("G3_FORWARD_INTERFACE := PASS")
+          PY
+      - name: Preserve receipts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: g3-forward-shell-interface-receipts
+          path: ${{ runner.temp }}/g3-forward-shell-interface
+          if-no-files-found: error
