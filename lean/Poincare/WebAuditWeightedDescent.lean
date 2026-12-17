@@ -35,7 +35,7 @@ def repairCosts (u v : Nat) : List Nat :=
 theorem u16_tetrahedron_count : u16.tets.length = 104 := by
   decide
 
-/-- Exhaustive kernel-checked finite incidence statement. This is not a
+/- Exhaustive kernel-checked finite incidence statement. This is not a
     topological recognition theorem, and uses kernel reduction only. -/
 set_option maxRecDepth 8192 in
 set_option maxHeartbeats 8000000 in
