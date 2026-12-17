@@ -1,0 +1,66 @@
+name: Web audit weighted descent scoped Lean certificate
+
+on:
+  push:
+    branches: [research/lean-weighted-descent-20261217]
+    paths:
+      - 'lean/Poincare/WebAuditWeightedDescent.lean'
+      - '.github/workflows/web-audit-weighted-descent-20261217.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  scoped-proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: true
+          build-args: "Poincare.WebAuditWeightedDescent"
+          use-github-cache: true
+      - name: Audit exact theorem declarations
+        shell: bash
+        run: |
+          set -euo pipefail
+          audit="$RUNNER_TEMP/WebAuditWeightedDescentAudit.lean"
+          report="$RUNNER_TEMP/web-audit-weighted-descent-axioms.txt"
+          printf '%s\n' \
+            'import Poincare.WebAuditWeightedDescent' \
+            '#print axioms Poincare.WebAudit20261217.u16_tetrahedron_count' \
+            '#print axioms Poincare.WebAudit20261217.u16_edge_profile' \
+            '#print axioms Poincare.WebAudit20261217.u16_weighted_repair_obstruction' \
+            '#print axioms Poincare.WebAudit20261217.represented_cone_profit_iff' > "$audit"
+          lake env lean "$audit" 2>&1 | tee "$report"
+          python3 - "$report" <<'PY'
+          import re
+          import sys
+          from pathlib import Path
+          report = Path(sys.argv[1]).read_text(encoding="utf-8")
+          allowed = {"propext", "Classical.choice", "Quot.sound"}
+          for short in ("u16_tetrahedron_count", "u16_edge_profile",
+                        "u16_weighted_repair_obstruction", "represented_cone_profit_iff"):
+              name = "Poincare.WebAudit20261217." + short
+              pattern = re.escape(f"'{name}' ") + r"(does not depend on any axioms|depends on axioms:\s*\[([^\]]*)\])"
+              matches = list(re.finditer(pattern, report))
+              assert len(matches) == 1, f"missing or ambiguous audit: {name}"
+              found = matches[0]
+              axioms = set() if found.group(2) is None else {x.strip() for x in found.group(2).split(",") if x.strip()}
+              assert axioms <= allowed, f"unapproved axioms: {name}: {axioms - allowed}"
+              print(name, "AXIOM_AUDIT_PASS", sorted(axioms))
+          PY
+          {
+            git rev-parse HEAD
+            lake env lean --version
+            sha256sum lean/Poincare/WebAuditWeightedDescent.lean
+          } > "$RUNNER_TEMP/web-audit-weighted-descent-receipt.txt"
+      - name: Preserve scoped verification receipts
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-audit-weighted-descent-receipts
+          path: |
+            ${{ runner.temp }}/web-audit-weighted-descent-axioms.txt
+            ${{ runner.temp }}/web-audit-weighted-descent-receipt.txt
