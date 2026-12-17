@@ -1,0 +1,87 @@
+name: G4 production transport
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'lean/Poincare/G4*Transport.lean'
+      - '.github/workflows/g4-transport.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@v1
+        with:
+          auto-config: false
+          build: false
+          test: false
+          lint: false
+          use-mathlib-cache: true
+          use-github-cache: false
+      - name: Build both modules and verify all 24 axiom reports
+        shell: bash
+        run: |
+          set -euo pipefail
+          git rev-parse HEAD
+          lean --version
+          lake build Poincare.G4RepresentationTransport Poincare.G4ClosedCoreTransport
+          git diff --exit-code -- lean lake-manifest.json lean-toolchain
+          python3 - <<'PY'
+          import json, os, re, subprocess
+          from pathlib import Path
+
+          for package in json.loads(Path('lake-manifest.json').read_text())['packages']:
+              repo = Path('.lake/packages') / package['name']
+              rev = subprocess.check_output(['git', '-C', repo, 'rev-parse', 'HEAD'], text=True).strip()
+              if rev != package['rev']:
+                  raise SystemExit(f'Dependency revision mismatch for {repo}')
+
+          audit = Path(os.environ['RUNNER_TEMP']) / 'G4Audit.lean'
+          audit.write_text("""import Poincare.G4ClosedCoreTransport
+          
+          #print axioms Poincare.g4_face_transport
+          #print axioms Poincare.g4_geometric_space_eq
+          #print axioms Poincare.g4_representation_homeomorphic
+          #print axioms Poincare.g4_tetrahedron_count
+          #print axioms Poincare.g4_shelling_profit_arithmetic
+          #print axioms Poincare.g4b_matching_tet
+          #print axioms Poincare.g4b_representation_symm
+          #print axioms Poincare.g4b_site_realized
+          #print axioms Poincare.g4b_new_edge_absent
+          #print axioms Poincare.g4b_triangle_incidence
+          #print axioms Poincare.g4b_shared_face_exactly_two
+          #print axioms Poincare.g4b_move23_legal_transport
+          #print axioms Poincare.g4b_move23_legal_iff
+          #print axioms Poincare.g4c_same_vertices_iff
+          #print axioms Poincare.g4c_boolean_match_iff
+          #print axioms Poincare.g4c_erase_map
+          #print axioms Poincare.g4c_erase_transport
+          #print axioms Poincare.g4c_move23_replace_transport
+          #print axioms Poincare.g4c_move23_replace_homeomorphic
+          #print axioms Poincare.g4c_move23_legal_and_replace
+          #print axioms Poincare.g4d_tet_nodup_transport
+          #print axioms Poincare.g4d_no_duplicate_transport
+          #print axioms Poincare.g4d_closed_core_transport
+          #print axioms Poincare.g4d_closed_core_iff
+          """)
+          expected = set(re.findall(r'^#print axioms (\S+)', audit.read_text(), re.M))
+          if len(expected) != 24:
+              raise SystemExit('Expected 24 distinct declarations')
+          log = subprocess.check_output(['lake', 'env', 'lean', audit], text=True)
+          print(log)
+          allowed = {'propext', 'Classical.choice', 'Quot.sound'}
+          seen = set()
+          for name, raw in re.findall(r"'([^']+)' (?:depends on axioms:\s*\[([^\]]*)\]|does not depend on any axioms)", log):
+              axioms = {a.strip() for a in raw.split(',') if a.strip()}
+              if name in seen or not axioms <= allowed:
+                  raise SystemExit(f'Unexpected axiom report for {name}: {axioms}')
+              seen.add(name)
+          if seen != expected:
+              raise SystemExit(f'Coverage mismatch: {seen ^ expected}')
+          print('G4 production axiom audit passed 24/24')
+          PY
