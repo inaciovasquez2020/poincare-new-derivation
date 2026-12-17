@@ -1,6 +1,12 @@
 # Public Theorem Status
 
-Date: 2026-08-11
+## G4 representation invariance · 17 December 2026
+
+Reordering tetrahedra or the vertices within each tetrahedron preserves the geometric realization and the closed-core conditions. A legal 2→3 Pachner move stays legal, and applying it to either ordering gives equivalent outputs. The independent global derivation remains open.
+
+[PR #221](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/221) · [24/24 axiom reports](https://github.com/inaciovasquez2020/poincare-new-derivation/actions/runs/50080462724/job/154399502003) · [Representation transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4RepresentationTransport.lean) · [Closed-core transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4ClosedCoreTransport.lean)
+
+## Historical checkpoint · 11 August 2026
 
 Status: **CONDITIONAL CONSTRUCTIVE FRONTIER**
 
@@ -9,7 +15,7 @@ to the Poincaré conjecture using triangulations, Pachner moves, vertex-link
 topology, explicit geometric-carrier homeomorphisms, and the defect functional
 `PhiSupport`.
 
-## Strongest validated checkpoint
+### Validated checkpoint at that date
 
 The validated public checkpoint reaches:
 
@@ -34,7 +40,7 @@ Validated infrastructure also includes:
 - pairwise distinctness of that cluster.
 - exact finite common-face closure of that cluster.
 
-## Current open frontier
+### Open questions recorded in August
 
 The exact finite common-face closure of the target-present
 five-tetrahedron cluster is now certified.
@@ -51,7 +57,7 @@ Subsequent major open objects include:
 5. normalization by strong induction;
 6. `Poincare.JIID`.
 
-## Explicit non-claim
+### Scope of the August result
 
 This checkpoint does **not** prove the Poincaré conjecture.
 

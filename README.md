@@ -1,6 +1,18 @@
 # Poincaré Conjecture — New Derivation Attempt
 
-**Status:** Conditional / Not proven.
+**Independent derivation remains OPEN.** The classical Poincaré theorem is proved.
+
+## G4 representation invariance
+
+17 December 2026 · Lean verified 24 public declarations against the full production imports.
+
+The records `[0,1,2,3]` and `[3,1,0,2]` describe the same tetrahedron. G4 proves that reordering vertices within tetrahedra or reordering the tetrahedron list preserves the geometric realization and the closed-core conditions. The comparison keeps track of how often each tetrahedron occurs.
+
+A 2→3 Pachner move is legal in one ordering exactly when it is legal in the other. Applying it to either ordering gives equivalent outputs.
+
+The shelling inequality assumes the counting identities. Constructing a complete sweep and proving that every eligible input has a profitable region remain open.
+
+[PR #221](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/221) · [24/24 axiom reports](https://github.com/inaciovasquez2020/poincare-new-derivation/actions/runs/50080462724/job/154399502003) · [Representation transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4RepresentationTransport.lean) · [Closed-core transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4ClosedCoreTransport.lean)
 
 ## Scope
 
@@ -55,7 +67,7 @@ The current work has advanced substantially through the local obstruction/descen
 
 ## Current frontier
 
-[PR #181](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/181) adds an ordered arbitrary-position 1→4 insertion and proves an obstruction to literal list equality with the existing head-inserting inverse. Positional closed-core preservation and global descent remain open.
+[PR #181](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/181) adds an ordered arbitrary-position 1→4 insertion and proves an obstruction to literal list equality with the existing head-inserting inverse. G4 handles reordering. A 1→4 insertion changes the tetrahedra and needs its own argument.
 
 Earlier merged work (#105–#112) develops and constrains recurrent high-fan configurations:
 

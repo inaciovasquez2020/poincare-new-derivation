@@ -1,5 +1,11 @@
 # Poincaré New Derivation Status
 
+## G4 representation invariance · 17 December 2026
+
+Lean verified 24 G4 declarations covering representation changes, 2→3 Pachner moves, closed-core equivalence and conditional shelling arithmetic. The independent global derivation remains open.
+
+[PR #221](https://github.com/inaciovasquez2020/poincare-new-derivation/pull/221) · [24/24 axiom reports](https://github.com/inaciovasquez2020/poincare-new-derivation/actions/runs/50080462724/job/154399502003) · [Representation transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4RepresentationTransport.lean) · [Closed-core transport](https://github.com/inaciovasquez2020/poincare-new-derivation/blob/4a95c7bd03ed24c6878467b7276a0f374d70bf71/lean/Poincare/G4ClosedCoreTransport.lean)
+
 ## Scope
 
 Regge-calculus-based derivation of 3-sphere recognition via Pachner moves and energy descent.
