@@ -268,4 +268,30 @@ theorem sameTetVertices_relabel_iff
     have hv := h (f.symm v)
     simpa only [mem_relabel] using hv
 
+/-- Every closed core has a certified reachable endpoint of minimum
+supported defect among its certified continuations. No zero-defect
+conclusion or global descent assumption is asserted. -/
+theorem CertifiedPachnerPath.exists_minimum_defect_endpoint
+    (K : Triangulation)
+    (hcore : ClosedTriangulationCore K) :
+    ∃ L : Triangulation,
+      ClosedTriangulationCore L ∧
+      CertifiedPachnerPath K L ∧
+      ∀ M : Triangulation,
+        CertifiedPachnerPath L M →
+        PhiSupport L ≤ PhiSupport M := by
+  classical
+  let P : Nat → Prop := fun n =>
+    ∃ L : Triangulation,
+      CertifiedPachnerPath K L ∧ PhiSupport L = n
+  have hex : ∃ n, P n :=
+    ⟨PhiSupport K, K, CertifiedPachnerPath.refl K, rfl⟩
+  obtain ⟨L, hKL, hmin⟩ := Nat.find_spec hex
+  refine ⟨L, hKL.target_closedCore hcore, hKL, ?_⟩
+  intro M hLM
+  have hm : P (PhiSupport M) :=
+    ⟨M, hKL.trans hLM, rfl⟩
+  rw [hmin]
+  exact Nat.find_min' hex hm
+
 end Poincare
