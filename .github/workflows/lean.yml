@@ -148,6 +148,7 @@ jobs:
               "Poincare.CertifiedPachnerPath.target_closedCore",
               "Poincare.CertifiedPachnerStep.source_closedCore",
               "Poincare.CertifiedPachnerPath.eq_or_closedCore_endpoints",
+              "Poincare.CertifiedPachnerPath.exists_minimum_defect_endpoint",
           ]:
               prefix = f"'{name}'"
               if f"{prefix} does not depend on any axioms" in report:

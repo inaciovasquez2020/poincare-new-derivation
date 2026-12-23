@@ -12,3 +12,4 @@ import Poincare.StabilizedFinitePathDescent
 #print axioms Poincare.CertifiedPachnerPath.target_closedCore
 #print axioms Poincare.CertifiedPachnerStep.source_closedCore
 #print axioms Poincare.CertifiedPachnerPath.eq_or_closedCore_endpoints
+#print axioms Poincare.CertifiedPachnerPath.exists_minimum_defect_endpoint
