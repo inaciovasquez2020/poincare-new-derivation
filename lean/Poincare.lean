@@ -193,3 +193,4 @@ import Poincare.GlobalMove32ReentryFirstNonzeroIncidenceThreeReentryFork
 import Poincare.CycleJoinClosedCoreCertificate
 import Poincare.NativeDualProfit
 import Poincare.FinalConditionalJIID
+import Poincare.U16ExactBarrier.U16UnconditionalLowerBound
