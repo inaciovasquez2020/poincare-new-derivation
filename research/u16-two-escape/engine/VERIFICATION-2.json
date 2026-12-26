@@ -1,0 +1,28 @@
+{
+  "status": "INCOMPLETE_RESOURCE_GUARD_STATES",
+  "escape_budget": 2,
+  "prefix_states": 136256,
+  "unique_suffix_states": 997753,
+  "expanded_budget_states": 1200034,
+  "counts": {
+    "first_escape_edges": 1142,
+    "visits": 2458624,
+    "additional_escape_edges": 2718863,
+    "prefix_dominated": 281037,
+    "prefixes_completed": 127,
+    "junction_pruned": 977076,
+    "budget_dominated": 476
+  },
+  "elapsed": 472.863690667,
+  "peak_rss_bytes": 879411200,
+  "clique_pruning": false,
+  "junction_pruning": "208+2*b",
+  "limits": {
+    "seconds": 900,
+    "states": 1200000,
+    "memory_bytes": 1258291200
+  },
+  "witness": null,
+  "profile": [],
+  "global_poincare": "OPEN"
+}
