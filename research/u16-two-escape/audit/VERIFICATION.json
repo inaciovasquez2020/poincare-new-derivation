@@ -1,0 +1,19 @@
+{
+  "status": "INDEPENDENT_CLOSURE_PASS",
+  "counts": {
+    "states": 1584732,
+    "radial_edges": 7909085,
+    "escape_edges": 6020147,
+    "junction_pruned": 1549602,
+    "covered_edges": 12379630,
+    "terminal_prefixes": 26,
+    "terminal_prefix_escape_edges": 104,
+    "one_escape_regression": 354144,
+    "parent_transitions": 1584706
+  },
+  "elapsed_seconds": 1672.024473791,
+  "database": "/Volumes/ResearchSSD/Research/u16-persistent-two-escape.lj6CaSsI/search.sqlite",
+  "clique_pruning": false,
+  "lean_verification": "NOT_RUN",
+  "global_poincare": "OPEN"
+}

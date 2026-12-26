@@ -1,0 +1,16 @@
+{
+  "status": "STORAGE_BENCHMARK_PASS",
+  "states": 136256,
+  "encoding_bytes": 298,
+  "database_bytes": 98516992,
+  "database_bytes_per_state": 723.028651949272,
+  "elapsed_seconds": 22.842941875,
+  "sqlite_version": "3.51.0",
+  "projected_database_gib": {
+    "1000000": 0.6733729056541548,
+    "5000000": 3.3668645282707734,
+    "10000000": 6.733729056541547
+  },
+  "two_escape_exhaustion": "NOT_RUN",
+  "global_poincare": "OPEN"
+}
