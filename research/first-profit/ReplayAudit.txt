@@ -1,0 +1,21 @@
+Lean (version 4.30.0-rc1, x86_64-unknown-linux-gnu, commit 714601baf118066cbf3f282361339c6d06665b2a, Release)
+Linux scratch build. Both files import Std only. Each file was compiled with -j1 -s 32768 -DwarningAsError=true.
+Input reference inaciovasquez2020/poincare-new-derivation 561e5091e3a2026379304f8c3bccc69beb43563c and Lutz arXiv math/0309149 Table 2 plus the 18 facets at vertex 13.
+Finite encoded attachment, move and count checks. Input transcription and PL semantics external. Universal existence open.
+d812b28a763b182547eddecdc1003758df1d4015b1a647c77e1583fcec907053  NineReplays.lean
+01fe49fa59c9b6ee684251da1639bfa83aeb6328c576dab8dd3988119f26c5fb  Lutz13.lean
+'Poincare.Replay16.input_check' depends on axioms: [propext]
+'Poincare.Replay16.orbit_4' depends on axioms: [propext]
+'Poincare.Replay16.orbit_5' depends on axioms: [propext]
+'Poincare.Replay16.orbit_6' depends on axioms: [propext]
+'Poincare.Replay20.input_check' depends on axioms: [propext]
+'Poincare.Replay20.orbit_3' depends on axioms: [propext]
+'Poincare.Replay20.orbit_4' depends on axioms: [propext]
+'Poincare.Replay20.orbit_5' depends on axioms: [propext]
+'Poincare.Replay20.orbit_6' depends on axioms: [propext]
+'Poincare.Replay20.orbit_8' depends on axioms: [propext]
+'Poincare.Replay20.orbit_10' depends on axioms: [propext]
+'Lutz13.input_check' depends on axioms: [propext]
+'Lutz13.replay_check' depends on axioms: [propext]
+'Lutz13.shell_check' depends on axioms: [propext]
+'Lutz13.phi_check' depends on axioms: [propext]

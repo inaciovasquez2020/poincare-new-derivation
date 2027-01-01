@@ -1,0 +1,25 @@
+Audit XXV | standalone shelling counts and nine attachment traces
+Remote reference inaciovasquez2020/poincare-new-derivation 561e5091e3a2026379304f8c3bccc69beb43563c
+Linux scratch build. No repository imports. No Mac build.
+Assumes shelling step and star incidence conditions. Trace extraction and move legality are outside this Lean file.
+Lean (version 4.30.0-rc1, x86_64-unknown-linux-gnu, commit 714601baf118066cbf3f282361339c6d06665b2a, Release)
+8be12def0b76a3e66404a4c50056c0661082f7f0f78c99564a2c4fcb1018b6ff  FirstProfit.lean
+lean -DwarningAsError=true -o FirstProfit.olean FirstProfit.lean
+'Poincare.FirstProfit.star_gap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.prefix_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.first_profit' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.interior_edge_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.dual_descent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.support_transport' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.valid_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.sample_of_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit16_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit16_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit16_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_5' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_6' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Poincare.FirstProfit.orbit20_10' depends on axioms: [propext, Classical.choice, Quot.sound]
+BUILD PASS | AXIOM AUDIT PASS 17/17 | 9 count traces
