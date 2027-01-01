@@ -1,0 +1,59 @@
+Minimum first-profit shelling prefixes | Audit XXVIII
+Inputs from poincare-new-derivation 561e5091e3a2026379304f8c3bccc69beb43563c
+Linux workspace. Reproduce with Python 3.10+ and the pinned Lean toolchain.
+python3 MinimumRegions.py
+lean -j1 -s 32768 -DwarningAsError=true CompactReplays.lean
+
+Scope
+Assume the inputs are closed neighborly simplicial 3-manifolds of minimum edge degree 4. The first-profit theorem for shelling counts applies under its geometric incidence hypotheses. At first profit all b vertices lie on the boundary, t=2b-4, and b-1 edges are interior. The boundary has 3b-6 edges. The resulting 4b-7 edges require b >= 7 by simplicity. Every interior edge must have its entire ambient star included, since its ball link is already a circle inside a simplicial circle.
+
+For each support S of size b, count ambient tetrahedra in S and edges whose entire stars use only S. Reject S if these counts are below 2b-4 or b-1 respectively. For a prescribed starting edge also require its entire star on S. All smaller sizes tested below fail necessary conditions, independent of the upper-bound search budget. At the global minimum both counts are exact. The qualifying supports form one cyclic orbit, so rotating one witness realizes each one and the tetrahedron set is forced. No uniqueness of the ordering is claimed.
+
+Python verified 43,758 + 850,136 supports. WIN fields give n, edge distance, b, t, peak increase, support mask and ordered tetrahedron masks. DATA gives n, distance, moves and changes from the original global Phi. All input facets and move masks matched the Lean source. The finite lower bounds and geometric interpretation remain external to the Lean replay. Arbitrary Pachner paths and universal existence are outside scope.
+Lean (version 4.30.0-rc1, x86_64-unknown-linux-gnu, commit 714601baf118066cbf3f282361339c6d06665b2a, Release)
+bbb2f204ca6a421706eca556114c63a64e4b00f9ff63c06c446b91bf7b3d786b  MinimumRegions.py
+75aed24bc06a363256eb7e37a4e6d1bc71c3601f0166bf42af9d351325c28614  CompactReplays.lean
+'Poincare.CompactReplay16.input_check' depends on axioms: [propext]
+'Poincare.CompactReplay16.orbit_4' depends on axioms: [propext]
+'Poincare.CompactReplay16.orbit_5' depends on axioms: [propext]
+'Poincare.CompactReplay16.orbit_6' depends on axioms: [propext]
+'Poincare.CompactReplay20.input_check' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_3' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_4' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_5' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_6' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_8' depends on axioms: [propext]
+'Poincare.CompactReplay20.orbit_10' depends on axioms: [propext]
+3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]
+16 104 [4, 5, 6]
+FILTER 7 0
+FILTER 8 0
+FILTER 9 0
+FILTER 10 16
+WIN 16 4 10 16 16 14043 [83, 209, 531, 657, 538, 664, 1546, 1672, 4248, 4304, 5256, 5312, 8218, 8274, 12368, 13376]
+DATA 16 4 [(83, 65536), (81, 65664), (19, 66048), (17, 66176), (530, 65544), (528, 65672), (522, 66560), (520, 66688), (152, 69632), (144, 69696), (136, 70656), (4224, 66624), (26, 73728), (18, 73792), (80, 77824), (4160, 74752)] [8, 12, 16, 12, 16, 12, 16, 12, 16, 12, 8, 4, 8, 4, 0, -4]
+WIN 16 5 10 16 16 45933 [4137, 12321, 32809, 40993, 4109, 12293, 269, 33033, 332, 33096, 32872, 41056, 773, 836, 8709, 41473]
+DATA 16 5 [(4137, 65536), (4129, 73728), (41, 98304), (33, 106496), (4105, 65540), (4097, 73732), (13, 65792), (9, 98560), (268, 65600), (264, 98368), (32776, 65632), (32800, 73792), (261, 66048), (260, 66112), (5, 74240), (8193, 98816)] [8, 12, 16, 12, 16, 12, 16, 12, 16, 12, 8, 4, 8, 4, 0, -4]
+WIN 16 6 10 16 16 26331 [83, 209, 16451, 16577, 531, 657, 538, 664, 1546, 1672, 8218, 8274, 24642, 24586, 17418, 17411]
+DATA 16 6 [(83, 65536), (81, 65664), (67, 81920), (65, 82048), (19, 66048), (17, 66176), (530, 65544), (528, 65672), (522, 66560), (520, 66688), (26, 73728), (18, 73792), (66, 90112), (8194, 81928), (10, 82944), (16386, 66561)] [8, 12, 16, 12, 16, 12, 16, 12, 16, 12, 16, 12, 8, 4, 0, -4]
+STATES 36 PASS
+20 170 [3, 4, 5, 6, 8, 10]
+FILTER 7 0
+FILTER 8 0
+FILTER 9 20
+WIN 20 3 9 14 16 83599 [15, 141, 523, 649, 16524, 17032, 16906, 1539, 17922, 18048, 65669, 82052, 83072, 82946]
+DATA 20 3 [(15, 1048576), (13, 1048704), (11, 1049088), (9, 1049216), (140, 1064960), (136, 1065472), (520, 1064962), (515, 1049600), (514, 1065984), (16896, 1049728), (133, 1114112), (132, 1130496), (16512, 1115136), (17408, 1114114)] [8, 12, 16, 12, 16, 12, 8, 12, 8, 4, 8, 4, 0, -4]
+WIN 20 4 9 14 16 927953 [2129, 131153, 526353, 655377, 264257, 393281, 917505, 2256, 264384, 393408, 10384, 272512, 534544, 663568]
+DATA 20 4 [(2129, 1048576), (81, 1179648), (2065, 1572864), (17, 1703936), (2113, 1310720), (65, 1441792), (131073, 1835008), (2128, 1048704), (2112, 1310848), (262208, 1179776), (2192, 1056768), (2176, 1318912), (2064, 1581056), (524304, 1187840)] [8, 12, 16, 12, 16, 12, 8, 12, 8, 4, 8, 4, 0, -4]
+WIN 20 5 9 14 16 807331 [4131, 20513, 262179, 278561, 4258, 262306, 4512, 20768, 528514, 528768, 545024, 786562, 786435, 786816]
+DATA 20 5 [(4131, 1048576), (4129, 1064960), (35, 1310720), (33, 1327104), (4130, 1048704), (34, 1310848), (4256, 1048832), (4128, 1065216), (4226, 1572864), (4224, 1573120), (4352, 1589248), (130, 1835008), (262146, 1572865), (524416, 1310976)] [8, 12, 16, 12, 16, 12, 16, 12, 16, 12, 8, 4, 0, -4]
+WIN 20 6 9 14 16 927953 [2129, 131153, 264257, 393281, 2256, 264384, 393408, 10384, 272512, 526353, 534544, 655377, 663568, 917505]
+DATA 20 6 [(2129, 1048576), (81, 1179648), (2113, 1310720), (65, 1441792), (2128, 1048704), (2112, 1310848), (262208, 1179776), (2192, 1056768), (2176, 1318912), (2065, 1572864), (2064, 1581056), (17, 1703936), (524304, 1187840), (131073, 1835008)] [8, 12, 16, 12, 16, 12, 8, 12, 8, 12, 8, 4, 0, -4]
+WIN 20 8 9 14 16 566087 [8453, 8961, 524549, 525057, 8516, 9024, 524612, 8262, 524358, 524295, 41026, 41536, 41473, 557122]
+DATA 20 8 [(8453, 1048576), (8449, 1049088), (261, 1572864), (257, 1573376), (8452, 1048640), (8448, 1049152), (260, 1572928), (8260, 1048578), (68, 1572866), (524292, 1048579), (8258, 1081344), (8256, 1081856), (8704, 1081345), (66, 1605632)] [8, 12, 16, 12, 16, 12, 8, 12, 8, 4, 8, 4, 0, -4]
+FILTER 10 80
+FILTER 11 300
+FILTER 12 1220
+WIN 20 10 12 20 20 610191 [1539, 3075, 525825, 527361, 523, 16906, 17922, 649, 17032, 18048, 15, 141, 16524, 1920, 65669, 82052, 83072, 66944, 82946, 66818]
+DATA 20 10 [(1539, 1048576), (1027, 1050624), (1537, 1572864), (1025, 1574912), (515, 1048584), (522, 1064960), (514, 1065984), (521, 1048704), (520, 1065088), (16896, 1049728), (11, 1048580), (9, 1048708), (136, 1064964), (1664, 1048832), (133, 1114112), (132, 1130496), (16512, 1115136), (1152, 1114368), (17408, 1114114), (66560, 1048834)] [8, 12, 16, 12, 16, 20, 16, 20, 16, 12, 16, 12, 8, 12, 16, 12, 8, 4, 0, -4]
+STATES 110 PASS
